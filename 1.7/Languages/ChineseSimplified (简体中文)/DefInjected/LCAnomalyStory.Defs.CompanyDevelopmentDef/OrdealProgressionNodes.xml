@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LCOrdeal_DawnNode.label>黎明考验镇压规程</LCOrdeal_DawnNode.label>
+  <LCOrdeal_DawnNode.description>在逆卡巴拉熔毁 II 级触发（或由控制台手动启动）时成功镇压一次黎明考验，验证外围分部的初级应急响应。</LCOrdeal_DawnNode.description>
+
+  <LCOrdeal_NoonNode.label>正午考验镇压规程</LCOrdeal_NoonNode.label>
+  <LCOrdeal_NoonNode.description>在逆卡巴拉熔毁 IV 级触发（或手动启动）时成功镇压一次正午考验，确立中层收容区的反制准则。</LCOrdeal_NoonNode.description>
+
+  <LCOrdeal_DuskNode.label>黄昏考验镇压规程</LCOrdeal_DuskNode.label>
+  <LCOrdeal_DuskNode.description>在逆卡巴拉熔毁 VI 级触发（或手动启动）时顶住高烈度异象浪潮并镇压一次黄昏考验。</LCOrdeal_DuskNode.description>
+
+  <LCOrdeal_MidnightNode.label>午夜考验镇压规程</LCOrdeal_MidnightNode.label>
+  <LCOrdeal_MidnightNode.description>直面并在逆卡巴拉熔毁 VIII 级（或手动启动）下完成午夜考验镇压，证明这座边缘分部已具备直面深渊的武力。</LCOrdeal_MidnightNode.description>
+</LanguageData>

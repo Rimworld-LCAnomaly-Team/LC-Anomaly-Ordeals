@@ -121,4 +121,12 @@
   <LCOrdeal_Milestone_Midnight>Midnight Ordeal</LCOrdeal_Milestone_Midnight>
   <LCOrdeal_MeltdownNextMilestone>Next Ordeal milestone: {0} at Meltdown Lv.{1}</LCOrdeal_MeltdownNextMilestone>
   <LCOrdeal_MeltdownTriggeredOrdeal>Qliphoth Meltdown Lv.{1} triggered {0}!</LCOrdeal_MeltdownTriggeredOrdeal>
+  <LCOrdeal_Letter_DawnNodeTitle>Branch Chronicle: First Dawn</LCOrdeal_Letter_DawnNodeTitle>
+  <LCOrdeal_Letter_DawnNodeText>For the first time, the alarm crystallized into hostile flesh and steel inside the colony—yet unlike the collapsed ruins of Sector-4, our line held.\n\nControl logs confirm this outer branch can survive live Ordeal manifestations. From Meltdown Level II onward, Qliphoth overloads will now actively manifest Company Ordeals.</LCOrdeal_Letter_DawnNodeText>
+  <LCOrdeal_Letter_NoonNodeTitle>Branch Chronicle: Toll of Noon</LCOrdeal_Letter_NoonNodeTitle>
+  <LCOrdeal_Letter_NoonNodeText>When the static of Noon finally fell silent, recovery squads salvaged far more than raw Enkephalin from the wreckage.\n\nCentral telemetry tagged the engagement as a viable middle-wing survival baseline. Our RimWorld branch has proven it can withstand escalated manifestation waves on its own terms.</LCOrdeal_Letter_NoonNodeText>
+  <LCOrdeal_Letter_DuskNodeTitle>Branch Chronicle: Dusk Bastion</LCOrdeal_Letter_DuskNodeTitle>
+  <LCOrdeal_Letter_DuskNodeText>Scorched bulkheads, shattered carapace, and E.G.O. arcs scar the corridors, yet the department generators never flickered out.\n\nDisciplinary appended a single line to the aftermath dossier: "If Dusk itself cannot pry open our airlocks, then whatever forced Headquarters to write off the outer branches no longer rules us."</LCOrdeal_Letter_DuskNodeText>
+  <LCOrdeal_Letter_MidnightNodeTitle>Branch Chronicle: Beyond Midnight</LCOrdeal_Letter_MidnightNodeTitle>
+  <LCOrdeal_Letter_MidnightNodeText>As Midnight dissolved back into quiet air, even the comms array paused in disbelief.\n\nEven at Headquarters' peak, confronting a Midnight Ordeal marked the threshold between collapse and transcendence. Today, a frontier RimWorld branch endured the longest night on its own.</LCOrdeal_Letter_MidnightNodeText>
 </LanguageData>

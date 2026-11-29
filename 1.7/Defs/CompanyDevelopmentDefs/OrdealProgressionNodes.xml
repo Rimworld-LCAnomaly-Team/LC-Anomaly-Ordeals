@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <LCAnomalyStory.Defs.CompanyDevelopmentDef>
+    <defName>LCOrdeal_DawnNode</defName>
+    <label>Dawn Ordeal doctrine</label>
+    <description>Withstand and suppress the first Dawn Ordeal manifestation triggered at Qliphoth Meltdown Level II (or launched manually from this console).</description>
+    <phase>2</phase>
+    <displayOrder>35</displayOrder>
+    <kind>StageGate</kind>
+    <department>LCStory_Control</department>
+    <prerequisites>
+      <li>LCStory_BasicEnergyManagement</li>
+    </prerequisites>
+    <conditions>
+      <li Class="LCAnomalyStory.Conditions.DevelopmentCondition_ExaminationPassed">
+        <labelKey>LCStory_Condition_Examination</labelKey>
+        <examination>LCOrdeal_Dawn</examination>
+      </li>
+    </conditions>
+    <completionLetterLabel>LCOrdeal_Letter_DawnNodeTitle</completionLetterLabel>
+    <completionLetterText>LCOrdeal_Letter_DawnNodeText</completionLetterText>
+  </LCAnomalyStory.Defs.CompanyDevelopmentDef>
+
+  <LCAnomalyStory.Defs.CompanyDevelopmentDef>
+    <defName>LCOrdeal_NoonNode</defName>
+    <label>Noon Ordeal doctrine</label>
+    <description>Withstand and suppress a Noon Ordeal manifestation triggered at Qliphoth Meltdown Level IV to validate middle-wing emergency protocols.</description>
+    <phase>3</phase>
+    <displayOrder>66</displayOrder>
+    <kind>StageGate</kind>
+    <department>LCStory_CentralCommand</department>
+    <prerequisites>
+      <li>LCStory_OrganizationalIntegration</li>
+      <li>LCOrdeal_DawnNode</li>
+    </prerequisites>
+    <conditions>
+      <li Class="LCAnomalyStory.Conditions.DevelopmentCondition_ExaminationPassed">
+        <labelKey>LCStory_Condition_Examination</labelKey>
+        <examination>LCOrdeal_Noon</examination>
+      </li>
+    </conditions>
+    <completionLetterLabel>LCOrdeal_Letter_NoonNodeTitle</completionLetterLabel>
+    <completionLetterText>LCOrdeal_Letter_NoonNodeText</completionLetterText>
+  </LCAnomalyStory.Defs.CompanyDevelopmentDef>
+
+  <LCAnomalyStory.Defs.CompanyDevelopmentDef>
+    <defName>LCOrdeal_DuskNode</defName>
+    <label>Dusk Ordeal doctrine</label>
+    <description>Survive and suppress a Dusk Ordeal triggered at Qliphoth Meltdown Level VI while holding lower-wing containment stability.</description>
+    <phase>4</phase>
+    <displayOrder>86</displayOrder>
+    <kind>StageGate</kind>
+    <department>LCStory_Disciplinary</department>
+    <prerequisites>
+      <li>LCOrdeal_NoonNode</li>
+      <li>LCStory_InstitutionalCrisis</li>
+    </prerequisites>
+    <conditions>
+      <li Class="LCAnomalyStory.Conditions.DevelopmentCondition_ExaminationPassed">
+        <labelKey>LCStory_Condition_Examination</labelKey>
+        <examination>LCOrdeal_Dusk</examination>
+      </li>
+    </conditions>
+    <completionLetterLabel>LCOrdeal_Letter_DuskNodeTitle</completionLetterLabel>
+    <completionLetterText>LCOrdeal_Letter_DuskNodeText</completionLetterText>
+  </LCAnomalyStory.Defs.CompanyDevelopmentDef>
+
+  <LCAnomalyStory.Defs.CompanyDevelopmentDef>
+    <defName>LCOrdeal_MidnightNode</defName>
+    <label>Midnight Ordeal doctrine</label>
+    <description>Confront and suppress a catastrophic Midnight Ordeal triggered at Qliphoth Meltdown Level VIII, proving the RimWorld branch rivals a Headquarters wing.</description>
+    <phase>5</phase>
+    <displayOrder>95</displayOrder>
+    <kind>StageGate</kind>
+    <department>LCStory_Architecture</department>
+    <prerequisites>
+      <li>LCOrdeal_DuskNode</li>
+    </prerequisites>
+    <conditions>
+      <li Class="LCAnomalyStory.Conditions.DevelopmentCondition_ExaminationPassed">
+        <labelKey>LCStory_Condition_Examination</labelKey>
+        <examination>LCOrdeal_Midnight</examination>
+      </li>
+    </conditions>
+    <completionLetterLabel>LCOrdeal_Letter_MidnightNodeTitle</completionLetterLabel>
+    <completionLetterText>LCOrdeal_Letter_MidnightNodeText</completionLetterText>
+  </LCAnomalyStory.Defs.CompanyDevelopmentDef>
+</Defs>

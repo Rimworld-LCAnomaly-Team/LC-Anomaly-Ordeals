@@ -22,23 +22,15 @@
         <bodyGraphicData>
           <texPath>Things/Pawn/Ordeals/AmberDawn</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>1.35</drawSize>
-          <color>(255,255,255)</color>
-        </bodyGraphicData>
-      </li>
-      <li>
-        <bodyGraphicData>
-          <texPath>Things/Pawn/Ordeals/AmberDawn</texPath>
-          <graphicClass>Graphic_Multi</graphicClass>
           <drawSize>1.45</drawSize>
           <color>(255,255,255)</color>
         </bodyGraphicData>
       </li>
-      <li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
         <bodyGraphicData>
           <texPath>Things/Pawn/Ordeals/AmberDawn</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>1.55</drawSize>
+          <drawSize>1.45</drawSize>
           <color>(255,255,255)</color>
         </bodyGraphicData>
       </li>
@@ -116,23 +108,15 @@
         <bodyGraphicData>
           <texPath>Things/Pawn/Ordeals/VioletDawn</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>1.65</drawSize>
-          <color>(255,255,255)</color>
-        </bodyGraphicData>
-      </li>
-      <li>
-        <bodyGraphicData>
-          <texPath>Things/Pawn/Ordeals/VioletDawn</texPath>
-          <graphicClass>Graphic_Multi</graphicClass>
           <drawSize>1.75</drawSize>
           <color>(255,255,255)</color>
         </bodyGraphicData>
       </li>
-      <li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
         <bodyGraphicData>
           <texPath>Things/Pawn/Ordeals/VioletDawn</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
-          <drawSize>1.85</drawSize>
+          <drawSize>1.75</drawSize>
           <color>(255,255,255)</color>
         </bodyGraphicData>
       </li>
@@ -264,9 +248,8 @@
     <defaultFactionDef>Mechanoid</defaultFactionDef>
     <forceDeathOnDowned>true</forceDeathOnDowned>
     <lifeStages>
-      <li><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberDusk</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.4</drawSize><color>(255,255,255)</color></bodyGraphicData></li>
       <li><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberDusk</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.55</drawSize><color>(255,255,255)</color></bodyGraphicData></li>
-      <li><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberDusk</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.7</drawSize><color>(255,255,255)</color></bodyGraphicData></li>
+      <li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberDusk</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.55</drawSize><color>(255,255,255)</color></bodyGraphicData></li>
     </lifeStages>
   </PawnKindDef>
 
@@ -302,7 +285,7 @@
 
   <PawnKindDef ParentName="LCOrdeal_KindBase">
     <defName>LCOrdeal_AmberMidnight</defName><label>The Eternal Meal</label><race>LCOrdeal_Race_AmberMidnight</race><combatPower>850</combatPower><showInDebugSpawner>true</showInDebugSpawner><defaultFactionDef>Mechanoid</defaultFactionDef><forceDeathOnDowned>true</forceDeathOnDowned>
-    <lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberMidnight</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>4.2</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberMidnight</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>4.4</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberMidnight</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>4.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages>
+    <lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberMidnight</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>4.4</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberMidnight</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>4.4</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages>
   </PawnKindDef>
 
   <PawnKindDef ParentName="LCOrdeal_KindBase">

@@ -121,4 +121,12 @@
   <LCOrdeal_Milestone_Midnight>午夜考验</LCOrdeal_Milestone_Midnight>
   <LCOrdeal_MeltdownNextMilestone>下一考验里程碑：熔毁 {1} 级 · {0}</LCOrdeal_MeltdownNextMilestone>
   <LCOrdeal_MeltdownTriggeredOrdeal>逆卡巴拉熔毁 {1} 级触发了考验：{0}！</LCOrdeal_MeltdownTriggeredOrdeal>
+  <LCOrdeal_Letter_DawnNodeTitle>分部档案：初次黎明</LCOrdeal_Letter_DawnNodeTitle>
+  <LCOrdeal_Letter_DawnNodeText>警报从收容区深处首次化作实质血肉涌出地面——但这一次，分部没有像那座废弃遗址一样溃散。\n\n控制部的战斗回放确认：边缘殖民地并非只能靠总部的隔舱硬扛考验。随着熔毁 II 级里程碑激活，后续工作日中逆卡巴拉过载将正式引来真正的公司考验。</LCOrdeal_Letter_DawnNodeText>
+  <LCOrdeal_Letter_NoonNodeTitle>分部档案：正午钟声</LCOrdeal_Letter_NoonNodeTitle>
+  <LCOrdeal_Letter_NoonNodeText>正午的撕裂声平息后，回收团队从残骸里收集到的不只是微薄脑啡肽。\n\n总控日志将此战定级为“中层生存样本”：我们的外围分部第一次以纯本土班底压制了规模化异象入侵。接下来等待着我们的，将是黄昏与更深沉的黑夜。</LCOrdeal_Letter_NoonNodeText>
+  <LCOrdeal_Letter_DuskNodeTitle>分部档案：黄昏防线</LCOrdeal_Letter_DuskNodeTitle>
+  <LCOrdeal_Letter_DuskNodeText>当黄昏在收容廊道尽头熄灭时，墙体上残留着爪痕、酸蚀与 E.G.O. 的斩痕，但核心发电区依然灯火通明。\n\n惩戒部在战后报告末尾只写了一句话：“如果连黄昏也撕不开这扇气闸门，那么总部当年抛弃这里的理由便不再成立。”</LCOrdeal_Letter_DuskNodeText>
+  <LCOrdeal_Letter_MidnightNodeTitle>分部档案：午夜终焉</LCOrdeal_Letter_MidnightNodeTitle>
+  <LCOrdeal_Letter_MidnightNodeText>午夜退去之时，连通讯阵列里的杂音都仿佛静止了一瞬。\n\n哪怕放在昔日脑叶总部的全盛时期，直面午夜考验仍被视作生死分界线。如今，这颗边缘行星上的分部靠自己挺过了最漫长的一夜。</LCOrdeal_Letter_MidnightNodeText>
 </LanguageData>
