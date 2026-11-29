@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<?xml version="1.0" encoding="utf-8"?><Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\RimWorld17.props" />
   <PropertyGroup>
     <AssemblyName>LCAnomalyOrdeals</AssemblyName>
@@ -6,36 +6,67 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Bootstrap.cs" />
+    <Compile Include="Comps\AmberOrdealTier.cs" />
+    <Compile Include="Comps\CompProperties_AmberOrdeal.cs" />
     <Compile Include="Comps\CompAmberOrdeal.cs" />
+    <Compile Include="Comps\CrimsonOrdealTier.cs" />
+    <Compile Include="Comps\CompProperties_CrimsonOrdeal.cs" />
     <Compile Include="Comps\CompCrimsonOrdeal.cs" />
+    <Compile Include="Comps\DawnOrdealArchetype.cs" />
+    <Compile Include="Comps\CompProperties_DawnOrdeal.cs" />
     <Compile Include="Comps\CompDawnOrdeal.cs" />
+    <Compile Include="Comps\GreenOrdealTier.cs" />
+    <Compile Include="Comps\CompProperties_GreenOrdeal.cs" />
     <Compile Include="Comps\CompGreenOrdeal.cs" />
+    <Compile Include="Comps\VioletOrdealArchetype.cs" />
+    <Compile Include="Comps\CompProperties_VioletOrdeal.cs" />
     <Compile Include="Comps\CompVioletOrdeal.cs" />
+    <Compile Include="Comps\WhiteOrIndigoArchetype.cs" />
+    <Compile Include="Comps\CompProperties_WhiteAndIndigoOrdeal.cs" />
     <Compile Include="Comps\CompWhiteAndIndigoOrdeal.cs" />
     <Compile Include="DefOfs\OrdealDefOf.cs" />
     <Compile Include="Debugging\OrdealDebugActions.cs" />
     <Compile Include="Defs\DawnOrdealSettings.cs" />
+    <Compile Include="Defs\DawnOrdealPresentation.cs" />
     <Compile Include="Defs\NoonOrdealSettings.cs" />
+    <Compile Include="Defs\NoonOrdealPresentation.cs" />
     <Compile Include="Defs\DuskOrdealSettings.cs" />
+    <Compile Include="Defs\DuskOrdealPresentation.cs" />
     <Compile Include="Defs\MidnightOrdealSettings.cs" />
+    <Compile Include="Defs\MidnightOrdealPresentation.cs" />
     <Compile Include="Defs\WhiteOrdealSettings.cs" />
+    <Compile Include="Defs\WhiteOrdealPresentation.cs" />
     <Compile Include="Examinations\DawnOrdealWorker.cs" />
     <Compile Include="Examinations\NoonOrdealWorker.cs" />
     <Compile Include="Examinations\DuskOrdealWorker.cs" />
     <Compile Include="Examinations\MidnightOrdealWorker.cs" />
     <Compile Include="Examinations\WhiteOrdealWorker.cs" />
     <Compile Include="Meltdown\MeltdownOrdealBridge.cs" />
+    <Compile Include="Meltdown\GameComponent_OrdealWarningBridge.cs" />
     <Compile Include="Presentation\GameComponent_DawnPresentation.cs" />
     <Compile Include="Presentation\GameComponent_NoonPresentation.cs" />
     <Compile Include="Presentation\GameComponent_DuskPresentation.cs" />
     <Compile Include="Presentation\GameComponent_MidnightPresentation.cs" />
     <Compile Include="Presentation\GameComponent_WhitePresentation.cs" />
-    <Compile Include="Patches\OrdealPawnPatches.cs" />
+    <Compile Include="Patches\OrdealHostilityPatch.cs" />
+    <Compile Include="Patches\VioletMidnightAbsorptionPatch.cs" />
+    <Compile Include="Patches\DawnPresentationInputPatch.cs" />
+    <Compile Include="Patches\VioletPawnDamagePatch.cs" />
+    <Compile Include="Patches\OrdealPawnKillPatch.cs" />
+    <Compile Include="Render\OrdealAnimState.cs" />
+    <Compile Include="Render\OrdealMotionStyle.cs" />
+    <Compile Include="Render\CompProperties_OrdealAnimator.cs" />
     <Compile Include="Render\CompOrdealAnimator.cs" />
     <Compile Include="Render\IOrdealArticulatedComp.cs" />
+    <Compile Include="Render\PawnRenderNodeProperties_DawnPart.cs" />
     <Compile Include="Render\PawnRenderNode_DawnPart.cs" />
+    <Compile Include="Render\PawnRenderNodeWorker_DawnPart.cs" />
+    <Compile Include="Render\PawnRenderNodeProperties_OrdealAnimated.cs" />
     <Compile Include="Render\PawnRenderNode_OrdealAnimated.cs" />
+    <Compile Include="Render\PawnRenderNodeWorker_OrdealAnimated.cs" />
     <Compile Include="Utilities\OrdealTargetUtility.cs" />
+    <Compile Include="Vfx\OrdealVfxKind.cs" />
+    <Compile Include="Vfx\OrdealVfxInstance.cs" />
     <Compile Include="Vfx\MapComponent_OrdealVfx.cs" />
     <Compile Include="Vfx\OrdealVfxUtility.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

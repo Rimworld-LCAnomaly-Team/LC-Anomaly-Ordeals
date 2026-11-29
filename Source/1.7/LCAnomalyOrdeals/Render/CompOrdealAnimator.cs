@@ -5,35 +5,6 @@ using Verse;
 
 namespace LCAnomalyOrdeals.Render
 {
-    /// <summary>考验实体的动画动作状态。</summary>
-    public enum OrdealAnimState
-    {
-        Idle = 0,
-        Move = 1,
-        Attack = 2,
-        Special = 3
-    }
-
-    /// <summary>考验实体的程序化运动风格分类。</summary>
-    public enum OrdealMotionStyle
-    {
-        Biped = 0,
-        Crawler = 1,
-        Float = 2,
-        Roller = 3,
-        Factory = 4,
-        HelixTower = 5
-    }
-
-    /// <summary>考验实体动画组件配置。</summary>
-    public class CompProperties_OrdealAnimator : CompProperties
-    {
-        public CompProperties_OrdealAnimator()
-        {
-            compClass = typeof(CompOrdealAnimator);
-        }
-    }
-
     /// <summary>
     /// 驱动 22 种考验实体的多帧 Spine 姿态切换与程序化辅助运动（呼吸、爬行蠕动、悬浮、攻击冲刺、特殊蓄力）。
     /// </summary>

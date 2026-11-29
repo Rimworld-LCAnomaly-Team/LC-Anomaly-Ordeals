@@ -6,27 +6,6 @@ using Verse.Sound;
 
 namespace LCAnomalyOrdeals.Comps
 {
-    /// <summary>紫罗兰高阶考验类型（正午石碑《请给我们爱！！！》 / 午夜四色祭坛《神圣的赋予》）。</summary>
-    public enum VioletOrdealArchetype
-    {
-        NoonMonolith = 0,
-        MidnightRed = 1,
-        MidnightWhite = 2,
-        MidnightBlack = 3,
-        MidnightPale = 4
-    }
-
-    /// <summary>紫罗兰正午与紫罗兰午夜四色祭坛骨骼动画状态机配置。</summary>
-    public class CompProperties_VioletOrdeal : CompProperties
-    {
-        public VioletOrdealArchetype archetype = VioletOrdealArchetype.NoonMonolith;
-
-        public CompProperties_VioletOrdeal()
-        {
-            compClass = typeof(CompVioletOrdeal);
-        }
-    }
-
     /// <summary>
     /// 紫罗兰正午《请给我们爱！！！》(HE) 与紫罗兰午夜《神圣的赋予》(ALEPH 四色祭坛) 原生骨骼动画状态机：
     /// - 紫罗兰正午：从天而降砸落（Impact）+ 6 根漆黑触手从石碑背后爆裂狂舞（Cast）+ 铭文符文脉动；

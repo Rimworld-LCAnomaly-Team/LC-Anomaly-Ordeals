@@ -8,28 +8,6 @@ using Verse.Sound;
 
 namespace LCAnomalyOrdeals.Comps
 {
-    /// <summary>靛蓝正午（清道夫）与白昼考验（四色收尾人 + 爪牙）实体原型枚举。</summary>
-    public enum WhiteOrIndigoArchetype
-    {
-        IndigoSweeper = 0,
-        FixerRed = 1,
-        FixerWhite = 2,
-        FixerBlack = 3,
-        FixerPale = 4,
-        TheClaw = 5
-    }
-
-    /// <summary>清道夫、四色收尾人与爪牙多部件骨骼动画状态机配置。</summary>
-    public class CompProperties_WhiteAndIndigoOrdeal : CompProperties
-    {
-        public WhiteOrIndigoArchetype archetype = WhiteOrIndigoArchetype.IndigoSweeper;
-
-        public CompProperties_WhiteAndIndigoOrdeal()
-        {
-            compClass = typeof(CompWhiteAndIndigoOrdeal);
-        }
-    }
-
     /// <summary>
     /// 靛蓝正午《清道夫》(HE)、白昼四色收尾人 (WAW) 与白昼午夜《爪牙》(ALEPH) 原生骨骼动画状态机：
     /// - 清道夫：双钩撕裂（Attack）+ 蹲伏吞噬尸体回满血（Eat）；

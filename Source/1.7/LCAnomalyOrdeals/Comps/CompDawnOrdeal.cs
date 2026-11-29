@@ -19,31 +19,6 @@ using LCDamageDefOf = LCAnomalyCore.Defs.DamageDefOf;
 
 namespace LCAnomalyOrdeals.Comps
 {
-    /// <summary>黎明考验 4 种实体原型分类。</summary>
-    public enum DawnOrdealArchetype
-    {
-        Amber = 0,
-        Crimson = 1,
-        Green = 2,
-        Violet = 3
-    }
-
-    /// <summary>黎明考验单位核心组件配置（绑定 4 套原生骨骼动画与原版机制参数）。</summary>
-    public class CompProperties_DawnOrdeal : CompProperties
-    {
-        public DawnOrdealArchetype archetype = DawnOrdealArchetype.Amber;
-        public int crimsonTamperDurationTicks = 540;
-        public int greenExecutionDurationTicks = 210;
-        public int violetSporeIntervalTicks = 180;
-        public float violetSporeRadius = 4.6f;
-        public float violetSporeDamage = 4.5f;
-
-        public CompProperties_DawnOrdeal()
-        {
-            compClass = typeof(CompDawnOrdeal);
-        }
-    }
-
     /// <summary>
     /// 黎明考验单位核心行为与骨骼动画状态机（对齐异想体设计品质）：
     /// - 琥珀黎明《完美食物》：三段式可视钻地突袭（DigIn -> 地下潜行 -> DigOut 破土红伤撕咬）+ 咬合骨骼动画；

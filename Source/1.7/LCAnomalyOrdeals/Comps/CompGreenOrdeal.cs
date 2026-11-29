@@ -8,25 +8,6 @@ using Verse.Sound;
 
 namespace LCAnomalyOrdeals.Comps
 {
-    /// <summary>翠绿色高阶考验层级（正午《理解的过程》 / 黄昏《前往何方》 / 午夜《终末螺旋》）。</summary>
-    public enum GreenOrdealTier
-    {
-        Noon = 0,
-        Dusk = 1,
-        Midnight = 2
-    }
-
-    /// <summary>翠绿正午、黄昏工厂与午夜终末螺旋骨骼动画状态机配置。</summary>
-    public class CompProperties_GreenOrdeal : CompProperties
-    {
-        public GreenOrdealTier tier = GreenOrdealTier.Noon;
-
-        public CompProperties_GreenOrdeal()
-        {
-            compClass = typeof(CompGreenOrdeal);
-        }
-    }
-
     /// <summary>
     /// 翠绿高阶考验原生骨骼动画状态机：
     /// - 翠绿正午《理解的过程》(HE)：圆锯高速旋转 + 臂炮齐射（Attack）+ 过热下蹲重启（Cooldown）；

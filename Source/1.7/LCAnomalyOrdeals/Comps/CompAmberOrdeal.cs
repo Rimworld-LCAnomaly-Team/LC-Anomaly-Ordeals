@@ -11,28 +11,6 @@ using LCDamageDefOf = LCAnomalyCore.Defs.DamageDefOf;
 
 namespace LCAnomalyOrdeals.Comps
 {
-    /// <summary>琥珀色高阶考验层级（黄昏《食物链》 / 午夜《永恒的盛宴》）。</summary>
-    public enum AmberOrdealTier
-    {
-        Dusk = 0,
-        Midnight = 1
-    }
-
-    /// <summary>琥珀黄昏与琥珀午夜多部件骨骼动画与钻地/裂颚孵化机制配置。</summary>
-    public class CompProperties_AmberOrdeal : CompProperties
-    {
-        public AmberOrdealTier tier = AmberOrdealTier.Dusk;
-        public float emergenceRadius = 3.8f;
-        public float emergenceDamageMin = 24f;
-        public float emergenceDamageMax = 34f;
-        public float spawnShockwaveRadius = 4.6f;
-
-        public CompProperties_AmberOrdeal()
-        {
-            compClass = typeof(CompAmberOrdeal);
-        }
-    }
-
     /// <summary>
     /// 琥珀黄昏《食物链》(WAW) 与琥珀午夜《永恒的盛宴》(ALEPH) 原生骨骼动画与行为状态机：
     /// - 琥珀黄昏：三段式可视钻地（DigIn -> 地下潜行土浪 -> DigOut 破土红伤重击）+ 弓身吐卵孵化（Spawn）+ 巨颚啃噬（Eat）；

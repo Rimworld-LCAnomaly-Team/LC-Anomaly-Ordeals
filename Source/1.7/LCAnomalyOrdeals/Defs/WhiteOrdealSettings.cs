@@ -87,19 +87,4 @@ namespace LCAnomalyOrdeals.Defs
         private static bool Valid(IntRange range) => range.min >= 1 && range.max >= range.min;
         public WhiteOrdealPresentation PresentationFor(string stage) => presentations?.Find(item => item != null && item.stage == stage);
     }
-
-    public sealed class WhiteOrdealPresentation
-    {
-        public string stage;
-        public ColorInt color = new ColorInt(225, 225, 215);
-        public string startTitleKey;
-        public string startTextKey;
-        public string successTitleKey;
-        public string successTextKey;
-        public string failureTitleKey;
-        public string failureTextKey;
-        public SoundDef startSound;
-        public SoundDef successSound;
-        public SoundDef failureSound;
-    }
 }

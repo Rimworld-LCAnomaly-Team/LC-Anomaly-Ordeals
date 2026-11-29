@@ -5,37 +5,6 @@ using Verse;
 
 namespace LCAnomalyOrdeals.Vfx
 {
-    internal enum OrdealVfxKind
-    {
-        Beam,
-        ExpandingRing,
-        Portal,
-        StrikeSprite,
-        PawnAura,
-        FanSweep
-    }
-
-    internal sealed class OrdealVfxInstance
-    {
-        public OrdealVfxKind Kind;
-        public string TexPath;
-        public string CoreTexPath;
-        public Vector3 Origin;
-        public float AngleDegrees;
-        public float Length;
-        public float Width;
-        public float StartRadius;
-        public float EndRadius;
-        public float ArcDegrees;
-        public float RotateSpeed;
-        public float RiseHeight;
-        public Color Color;
-        public int StartTick;
-        public int DurationTicks;
-        public bool Additive;
-        public Pawn AttachedPawn;
-    }
-
     /// <summary>
     /// 考验实时特效地图组件：负责在主渲染周期绘制激光束、传送门、冲击波环、地面预警、触手/苍白之眼、白雾与血清光环。
     /// </summary>

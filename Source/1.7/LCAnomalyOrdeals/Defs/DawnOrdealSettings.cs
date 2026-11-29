@@ -101,30 +101,4 @@ namespace LCAnomalyOrdeals.Defs
             if (max < min) yield return name + "CountMax must be greater than or equal to its minimum";
         }
     }
-
-    public sealed class DawnOrdealPresentation
-    {
-        public string variant;
-        public ColorInt color = new ColorInt(255, 255, 255);
-        public string startKickerKey = "LCOrdeal_PresentationDawn";
-        public string startTitleKey;
-        public string startTextKey;
-        public string successKickerKey = "LCOrdeal_PresentationSuppressed";
-        public string successTitleKey;
-        public string successTextKey;
-        public string failureKickerKey = "LCOrdeal_PresentationFailed";
-        public string failureTitleKey;
-        public string failureTextKey;
-        public SoundDef startSound;
-        public SoundDef successSound;
-        public SoundDef failureSound;
-
-        public IEnumerable<string> ConfigErrors()
-        {
-            if (variant.NullOrEmpty()) yield return "variant is required";
-            if (startTitleKey.NullOrEmpty() || startTextKey.NullOrEmpty()) yield return variant + " start title/text keys are required";
-            if (successTitleKey.NullOrEmpty() || successTextKey.NullOrEmpty()) yield return variant + " success title/text keys are required";
-            if (failureTitleKey.NullOrEmpty() || failureTextKey.NullOrEmpty()) yield return variant + " failure title/text keys are required";
-        }
-    }
 }
