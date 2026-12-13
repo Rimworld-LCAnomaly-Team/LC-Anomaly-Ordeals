@@ -4,6 +4,7 @@ using LCAnomalyOrdeals.DefOfs;
 using LCAnomalyOrdeals.Render;
 using LCAnomalyOrdeals.Utilities;
 using LCAnomalyOrdeals.Vfx;
+using LCAnomalyCore.Interface;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -18,12 +19,14 @@ namespace LCAnomalyOrdeals.Comps
     /// - 深红正午：三段式蝎尾砸击 / 双钳撕咬 / 飞扑重压（Attack1/Attack2/Attack3），每次攻击附带原版音效与四色红伤（HE）；
     /// - 深红黄昏：真实可观察的 360° 翻滚肉球冲锋（Roll，伴随滚压音效、喷血与沿途红伤碾压）+ 斩骨刀/铁签穿刺（Attack1）+ 巨型拍肉锤震地（Attack2）。
     /// </summary>
-    public class CompCrimsonOrdeal : ThingComp, IOrdealArticulatedComp
+    public class CompCrimsonOrdeal : ThingComp, IOrdealArticulatedComp, ILCMeleeAnimation
     {
         private bool isFacingLeft;
         private int attackAnimTicksLeft;
         private int attackComboIndex;
-        private bool suppressMeleeHook;
+        // 连招段数只在有效命中时推进。挥空和读档时仍显示本次尝试的招式。
+        private bool pendingSwing;
+        private int CurrentMove => pendingSwing ? attackComboIndex : Math.Max(0, attackComboIndex - 1);
 
         // Crimson Dusk physical rolling boulder charge state
         private int rollTicksLeft;
@@ -50,6 +53,7 @@ namespace LCAnomalyOrdeals.Comps
             Scribe_Values.Look(ref isFacingLeft, "isFacingLeft", false);
             Scribe_Values.Look(ref attackAnimTicksLeft, "attackAnimTicksLeft", 0);
             Scribe_Values.Look(ref attackComboIndex, "attackComboIndex", 0);
+            Scribe_Values.Look(ref pendingSwing, "crimsonPendingSwing", false);
             Scribe_Values.Look(ref rollTicksLeft, "rollTicksLeft", 0);
             Scribe_Values.Look(ref rollTotalTicks, "rollTotalTicks", 0);
             Scribe_Values.Look(ref rollStartCell, "rollStartCell", IntVec3.Invalid);
@@ -97,22 +101,24 @@ namespace LCAnomalyOrdeals.Comps
             UpdateAnimation(pawn);
         }
 
-        /// <summary>由近战命中钩子触发：驱动深红正午三段连招或深红黄昏斩骨刀/拍肉锤骨骼动画与四色红伤技能。</summary>
-        public void NotifyMeleeAttack(Thing target)
+        public bool TryPlayMeleeAnimation(Thing target)
         {
             Pawn pawn = Pawn;
-            if (suppressMeleeHook || pawn == null || !pawn.Spawned || pawn.Map == null || IsRolling)
-            {
-                return;
-            }
+            if (pawn?.Spawned != true) return false;
+            if (IsRolling) return true;
+            if (target != null) UpdateFacingToward(pawn, target.Position);
 
-            if (target != null)
-            {
-                UpdateFacingToward(pawn, target.Position);
-            }
+            pendingSwing = true;
+            return CompOrdealAnimator.PlayMeleeClip(pawn, ResolveDesiredAnimation(pawn, startMelee: true), ref attackAnimTicksLeft);
+        }
 
+        public void NotifyMeleeHit(Pawn target)
+        {
+            Pawn pawn = Pawn;
+            if (!pendingSwing || pawn?.Spawned != true || IsRolling) return;
+            pendingSwing = false;
             Map map = pawn.Map;
-            Vector3 fxPos = target != null ? target.DrawPos : pawn.DrawPos;
+            Vector3 fxPos = target.DrawPos;
             Color crimsonFx = new Color(0.95f, 0.14f, 0.20f, 0.94f);
             DamageDef redDmg = LCDamageDefOf.LC_RedDamage ?? DamageDefOf.Cut;
 
@@ -123,16 +129,14 @@ namespace LCAnomalyOrdeals.Comps
                 if (move == 0)
                 {
                     // Attack1: 蝎尾凌空重砸（范围红伤）
-                    attackAnimTicksLeft = 44;
                     OrdealDefOf.LCOrdeal_Sound_CircusNoonAtk1?.PlayOneShot(new TargetInfo(pawn.Position, map));
                     OrdealVfxUtility.SpawnShockwave(map, fxPos, 0.4f, 2.8f, crimsonFx, 26);
                     OrdealVfxUtility.SpawnSlash(map, fxPos, 2.6f, crimsonFx, 22);
-                    ApplyCrimsonAoe(map, pawn, fxPos, 2.3f, Props.noonSpecialDamageMin, Props.noonSpecialDamageMax, redDmg, exclude: target as Pawn);
+                    ApplyCrimsonAoe(map, pawn, fxPos, 2.3f, Props.noonSpecialDamageMin, Props.noonSpecialDamageMax, redDmg, exclude: target);
                 }
                 else if (move == 1)
                 {
                     // Attack2: 双钳小丑头突刺撕咬
-                    attackAnimTicksLeft = 40;
                     OrdealDefOf.LCOrdeal_Sound_CircusNoonAtk2?.PlayOneShot(new TargetInfo(pawn.Position, map));
                     OrdealVfxUtility.SpawnSlash(map, fxPos, 2.4f, crimsonFx, 20);
                     OrdealVfxUtility.SpawnSlash(map, fxPos + new Vector3(0.25f, 0f, 0.15f), 2.1f, new Color(1f, 0.26f, 0.28f, 0.90f), 18);
@@ -140,12 +144,11 @@ namespace LCAnomalyOrdeals.Comps
                 else
                 {
                     // Attack3: 全身飞扑重压 + 血浆喷溅
-                    attackAnimTicksLeft = 48;
                     OrdealDefOf.LCOrdeal_Sound_CircusNoonAtk3?.PlayOneShot(new TargetInfo(pawn.Position, map));
                     OrdealVfxUtility.SpawnCrater(map, fxPos, 2.8f, new Color(0.75f, 0.12f, 0.16f, 0.85f), 90);
                     OrdealVfxUtility.SpawnShockwave(map, fxPos, 0.5f, 3.2f, crimsonFx, 30);
                     FilthMaker.TryMakeFilth(fxPos.ToIntVec3().ClampInsideMap(map), map, ThingDefOf.Filth_Blood, 2);
-                    ApplyCrimsonAoe(map, pawn, fxPos, 2.6f, Props.noonSpecialDamageMin, Props.noonSpecialDamageMax, redDmg, exclude: target as Pawn);
+                    ApplyCrimsonAoe(map, pawn, fxPos, 2.6f, Props.noonSpecialDamageMin, Props.noonSpecialDamageMax, redDmg, exclude: target);
                 }
             }
             else
@@ -155,7 +158,6 @@ namespace LCAnomalyOrdeals.Comps
                 if (move == 0)
                 {
                     // Attack1: 巨型斩骨刀劈砍 + 铁签突刺 + 嘴中小丑头窜出
-                    attackAnimTicksLeft = 44;
                     OrdealDefOf.LCOrdeal_Sound_CircusDuskAtk1?.PlayOneShot(new TargetInfo(pawn.Position, map));
                     OrdealVfxUtility.SpawnSlash(map, fxPos, 3.2f, crimsonFx, 24);
                     OrdealVfxUtility.SpawnSlash(map, fxPos + new Vector3(0.2f, 0f, -0.2f), 2.6f, new Color(1f, 0.25f, 0.25f, 0.90f), 20);
@@ -163,12 +165,11 @@ namespace LCAnomalyOrdeals.Comps
                 else
                 {
                     // Attack2: 巨型拍肉锤高举砸地（高额 WAW 范围红伤 + 震地裂坑）
-                    attackAnimTicksLeft = 50;
                     OrdealDefOf.LCOrdeal_Sound_CircusDuskAtk2?.PlayOneShot(new TargetInfo(pawn.Position, map));
                     OrdealVfxUtility.SpawnCrater(map, fxPos, 3.8f, new Color(0.78f, 0.12f, 0.16f, 0.88f), 120);
                     OrdealVfxUtility.SpawnShockwave(map, fxPos, 0.6f, 3.8f, crimsonFx, 34);
                     FilthMaker.TryMakeFilth(fxPos.ToIntVec3().ClampInsideMap(map), map, ThingDefOf.Filth_Blood, 2);
-                    ApplyCrimsonAoe(map, pawn, fxPos, 3.2f, Props.duskRollDamageMin, Props.duskRollDamageMax, redDmg, exclude: target as Pawn);
+                    ApplyCrimsonAoe(map, pawn, fxPos, 3.2f, Props.duskRollDamageMin, Props.duskRollDamageMax, redDmg, exclude: target);
                 }
             }
         }
@@ -304,25 +305,17 @@ namespace LCAnomalyOrdeals.Comps
         private void ApplyCrimsonAoe(Map map, Pawn attacker, Vector3 center, float radius, float minDmg, float maxDmg, DamageDef dmgDef, Pawn exclude = null)
         {
             IntVec3 centerCell = center.ToIntVec3().ClampInsideMap(map);
-            suppressMeleeHook = true;
-            try
+            foreach (Pawn victim in OrdealTargetUtility.AllTargets(map))
             {
-                foreach (Pawn victim in OrdealTargetUtility.AllTargets(map))
+                if (victim == exclude || victim.Dead || !victim.Spawned)
                 {
-                    if (victim == exclude || victim.Dead || !victim.Spawned)
-                    {
-                        continue;
-                    }
-
-                    if (victim.Position.InHorDistOf(centerCell, radius))
-                    {
-                        victim.TakeDamage(new DamageInfo(dmgDef, Rand.Range(minDmg, maxDmg), 0.2f, instigator: attacker, weapon: attacker.def));
-                    }
+                    continue;
                 }
-            }
-            finally
-            {
-                suppressMeleeHook = false;
+
+                if (victim.Position.InHorDistOf(centerCell, radius))
+                {
+                    victim.TakeDamage(new DamageInfo(dmgDef, Rand.Range(minDmg, maxDmg), 0.2f, instigator: attacker, weapon: attacker.def));
+                }
             }
         }
 
@@ -367,14 +360,14 @@ namespace LCAnomalyOrdeals.Comps
             }
         }
 
-        private AnimationDef ResolveDesiredAnimation(Pawn pawn)
+        private AnimationDef ResolveDesiredAnimation(Pawn pawn, bool startMelee = false)
         {
             bool moving = pawn.pather != null && pawn.pather.Moving;
             if (Tier == CrimsonOrdealTier.Noon)
             {
-                if (attackAnimTicksLeft > 0)
+                if (startMelee || attackAnimTicksLeft > 0)
                 {
-                    int m = Math.Max(0, attackComboIndex - 1) % 3;
+                    int m = CurrentMove % 3;
                     if (m == 0) return OrdealDefOf.LCOrdeal_CrimsonNoon_Attack1;
                     if (m == 1) return OrdealDefOf.LCOrdeal_CrimsonNoon_Attack2;
                     return OrdealDefOf.LCOrdeal_CrimsonNoon_Attack3;
@@ -388,9 +381,9 @@ namespace LCAnomalyOrdeals.Comps
                 return OrdealDefOf.LCOrdeal_CrimsonDusk_Roll;
             }
 
-            if (attackAnimTicksLeft > 0)
+            if (startMelee || attackAnimTicksLeft > 0)
             {
-                int m = Math.Max(0, attackComboIndex - 1) % 2;
+                int m = CurrentMove % 2;
                 return m == 0 ? OrdealDefOf.LCOrdeal_CrimsonDusk_Attack1 : OrdealDefOf.LCOrdeal_CrimsonDusk_Attack2;
             }
 

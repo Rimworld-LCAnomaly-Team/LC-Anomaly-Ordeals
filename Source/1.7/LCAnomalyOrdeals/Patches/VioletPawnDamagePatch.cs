@@ -1,17 +1,8 @@
-using System.Collections.Generic;
 using HarmonyLib;
-using LCAnomalyOrdeals.Comps;
+using LCAnomalyCore.Patch;
 using LCAnomalyOrdeals.DefOfs;
-using LCAnomalyOrdeals.Defs;
 using LCAnomalyOrdeals.Examinations;
-using LCAnomalyOrdeals.Presentation;
-using LCAnomalyOrdeals.Render;
-using LCAnomalyOrdeals.Utilities;
-using LCAnomalyOrdeals.Vfx;
-using RimWorld;
-using UnityEngine;
 using Verse;
-using Verse.Sound;
 
 namespace LCAnomalyOrdeals.Patches
 {
@@ -29,47 +20,7 @@ namespace LCAnomalyOrdeals.Patches
 
             if (totalDamageDealt > 0f && dinfo.Instigator is Pawn instigator)
             {
-                CompDawnOrdeal dawnComp = instigator.TryGetComp<CompDawnOrdeal>();
-                if (dawnComp != null)
-                {
-                    dawnComp.NotifyMeleeAttack(__instance);
-                }
-                else
-                {
-                    CompCrimsonOrdeal crimsonComp = instigator.TryGetComp<CompCrimsonOrdeal>();
-                    if (crimsonComp != null)
-                    {
-                        crimsonComp.NotifyMeleeAttack(__instance);
-                    }
-                    else
-                    {
-                        CompAmberOrdeal amberComp = instigator.TryGetComp<CompAmberOrdeal>();
-                        if (amberComp != null)
-                        {
-                            amberComp.NotifyMeleeAttack(__instance);
-                        }
-                        else
-                        {
-                            CompGreenOrdeal greenComp = instigator.TryGetComp<CompGreenOrdeal>();
-                            if (greenComp != null)
-                            {
-                                greenComp.NotifyMeleeAttack(__instance);
-                            }
-                            else
-                            {
-                                CompWhiteAndIndigoOrdeal wiComp = instigator.TryGetComp<CompWhiteAndIndigoOrdeal>();
-                                if (wiComp != null)
-                                {
-                                    wiComp.NotifyMeleeAttack(__instance);
-                                }
-                                else if (OrdealTargetUtility.IsOrdealPawn(instigator))
-                                {
-                                    CompOrdealAnimator.TriggerAttackOn(instigator, 26);
-                                }
-                            }
-                        }
-                    }
-                }
+                Patch_Verb_MeleeAttack_TryCastShot.NotifyMeleeHit(instigator, __instance);
                 NoonOrdealWorker.NotifyIndigoDamage(instigator, totalDamageDealt);
             }
 

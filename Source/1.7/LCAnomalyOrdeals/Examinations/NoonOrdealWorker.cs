@@ -309,7 +309,7 @@ namespace LCAnomalyOrdeals.Examinations
                     if (hitAny)
                     {
                         Comps.CompGreenOrdeal greenComp = machine.TryGetComp<Comps.CompGreenOrdeal>();
-                        if (greenComp != null) greenComp.NotifyMeleeAttack(null);
+                        if (greenComp != null) greenComp.TryPlayMeleeAnimation(null);
                         else CompOrdealAnimator.TriggerAttackOn(machine, 32);
                         OrdealVfxUtility.SpawnSlash(map, machine.DrawPos, settings.greenSawRadius * 1.45f, new Color(0.32f, 0.95f, 0.45f, 0.92f), 22);
                         OrdealVfxUtility.SpawnShockwave(map, machine.DrawPos, 0.5f, settings.greenSawRadius, new Color(0.95f, 0.30f, 0.25f, 0.80f), 24);

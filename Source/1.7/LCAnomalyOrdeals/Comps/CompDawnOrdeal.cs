@@ -26,7 +26,7 @@ namespace LCAnomalyOrdeals.Comps
     /// - 翠绿黎明《疑惑》：巡逻绿灯/战斗红灯自动切换 + 双式长矛连刺（Attack1/Attack2）+ 击杀后 3.5 秒虐尸狂暴（DeadScene 持续白伤冲击波）；
     /// - 紫罗兰黎明《理解之果》：周期性黑伤孢子脉冲 + 蓄力核心膨胀预警（Charge）+ 倒计时自爆（黑伤 + 白伤 + 周边收容逆卡巴拉归零）。
     /// </summary>
-    public class CompDawnOrdeal : ThingComp, IOrdealArticulatedComp
+    public class CompDawnOrdeal : ThingComp, IOrdealArticulatedComp, ILCMeleeAnimation
     {
         // Shared animation & facing state
         private bool isFacingLeft;
@@ -173,24 +173,23 @@ namespace LCAnomalyOrdeals.Comps
             UpdateAnimation(pawn);
         }
 
-        /// <summary>由近战命中钩子调用：播放对应考验的攻击骨骼动画、原版攻击音效与斩击特效。</summary>
-        public void NotifyMeleeAttack(Thing target)
+        public bool TryPlayMeleeAnimation(Thing target)
         {
             Pawn pawn = Pawn;
-            if (pawn == null || !pawn.Spawned || pawn.Map == null)
-            {
-                return;
-            }
-
-            if (target != null)
-            {
-                UpdateFacingToward(pawn, target.Position);
-            }
+            if (pawn?.Spawned != true) return false;
+            if (IsBurrowing || IsTampering || teleportAnimTicksLeft > 0 || IsExecutingCorpse
+                || (Archetype == DawnOrdealArchetype.Violet && chargeProgress >= 0.72f)) return true;
+            if (target != null) UpdateFacingToward(pawn, target.Position);
 
             attackAlternate = !attackAlternate;
-            attackAnimTicksLeft = Archetype == DawnOrdealArchetype.Green ? (attackAlternate ? 42 : 48) : 40;
+            return CompOrdealAnimator.PlayMeleeClip(pawn, ResolveDesiredAnimation(pawn, startMelee: true), ref attackAnimTicksLeft);
+        }
 
-            Vector3 fxPos = target != null ? target.DrawPos : pawn.DrawPos;
+        public void NotifyMeleeHit(Pawn target)
+        {
+            Pawn pawn = Pawn;
+            if (pawn?.Spawned != true) return;
+            Vector3 fxPos = target.DrawPos;
             switch (Archetype)
             {
                 case DawnOrdealArchetype.Amber:
@@ -556,10 +555,10 @@ namespace LCAnomalyOrdeals.Comps
             }
         }
 
-        private AnimationDef ResolveDesiredAnimation(Pawn pawn)
+        private AnimationDef ResolveDesiredAnimation(Pawn pawn, bool startMelee = false)
         {
             bool moving = pawn.pather != null && pawn.pather.Moving;
-            bool busyAttack = attackAnimTicksLeft > 0 || pawn.stances?.curStance is Stance_Busy;
+            bool busyAttack = startMelee || attackAnimTicksLeft > 0;
 
             switch (Archetype)
             {

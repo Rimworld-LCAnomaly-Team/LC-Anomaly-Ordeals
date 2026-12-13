@@ -1,6 +1,7 @@
 using LCAnomalyOrdeals.DefOfs;
 using LCAnomalyOrdeals.Render;
 using LCAnomalyOrdeals.Vfx;
+using LCAnomalyCore.Interface;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -14,7 +15,7 @@ namespace LCAnomalyOrdeals.Comps
     /// - 翠绿黄昏《前往何方》(WAW)：工业炉齿轮轰鸣 + 绿色能量槽充能 + 舱门 90° 横向抬起出兵（Create）；
     /// - 翠绿午夜《终末螺旋》(ALEPH)：装甲穹顶向两侧裂开 + 翠绿发光激光发射器升起并随真实激光角度 360° 同步旋转（Fire）。
     /// </summary>
-    public class CompGreenOrdeal : ThingComp, IOrdealArticulatedComp
+    public class CompGreenOrdeal : ThingComp, IOrdealArticulatedComp, ILCMeleeAnimation
     {
         private bool isFacingLeft;
         private int attackAnimTicksLeft;
@@ -97,26 +98,24 @@ namespace LCAnomalyOrdeals.Comps
             UpdateAnimation(pawn);
         }
 
-        public void NotifyMeleeAttack(Thing target)
+        public bool TryPlayMeleeAnimation(Thing target)
         {
             Pawn pawn = Pawn;
-            if (pawn == null || !pawn.Spawned || pawn.Map == null)
-            {
-                return;
-            }
+            if (pawn?.Spawned != true) return false;
+            if (Tier != GreenOrdealTier.Noon) return false;
+            if (pawn.stances?.stunner?.Stunned == true) return true;
+            if (target != null) UpdateFacingToward(pawn, target.Position);
 
-            if (Tier == GreenOrdealTier.Noon)
-            {
-                if (target != null)
-                {
-                    UpdateFacingToward(pawn, target.Position);
-                }
+            return CompOrdealAnimator.PlayMeleeClip(pawn, ResolveDesiredAnimation(pawn, startMelee: true), ref attackAnimTicksLeft);
+        }
 
-                attackAnimTicksLeft = 40;
-                Vector3 fxPos = target != null ? target.DrawPos : pawn.DrawPos;
-                OrdealDefOf.LCOrdeal_Sound_MachineNoonAtk?.PlayOneShot(new TargetInfo(pawn.Position, pawn.Map));
-                OrdealVfxUtility.SpawnSlash(pawn.Map, fxPos, 2.5f, new Color(0.28f, 0.96f, 0.44f, 0.92f), 20);
-            }
+        public void NotifyMeleeHit(Pawn target)
+        {
+            Pawn pawn = Pawn;
+            if (pawn?.Spawned != true) return;
+            Vector3 fxPos = target.DrawPos;
+            OrdealDefOf.LCOrdeal_Sound_MachineNoonAtk?.PlayOneShot(new TargetInfo(pawn.Position, pawn.Map));
+            OrdealVfxUtility.SpawnSlash(pawn.Map, fxPos, 2.5f, new Color(0.28f, 0.96f, 0.44f, 0.92f), 20);
         }
 
         /// <summary>翠绿黄昏工厂开启舱门部署机械单位（抬门 90° + 排气管脉冲）。</summary>
@@ -196,7 +195,7 @@ namespace LCAnomalyOrdeals.Comps
             }
         }
 
-        private AnimationDef ResolveDesiredAnimation(Pawn pawn)
+        private AnimationDef ResolveDesiredAnimation(Pawn pawn, bool startMelee = false)
         {
             if (Tier == GreenOrdealTier.Noon)
             {
@@ -205,7 +204,7 @@ namespace LCAnomalyOrdeals.Comps
                     return OrdealDefOf.LCOrdeal_GreenNoon_Cooldown;
                 }
 
-                if (attackAnimTicksLeft > 0)
+                if (startMelee || attackAnimTicksLeft > 0)
                 {
                     return OrdealDefOf.LCOrdeal_GreenNoon_Attack;
                 }

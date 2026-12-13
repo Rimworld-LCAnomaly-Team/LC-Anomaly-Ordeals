@@ -144,6 +144,15 @@ namespace LCAnomalyOrdeals.Render
             if (tintTicksRemaining > 0) tintTicksRemaining--;
         }
 
+        // 与动作资源使用同一时长，避免动画提前结束或因近战冷却而循环播放。
+        internal static bool PlayMeleeClip(Pawn pawn, AnimationDef clip, ref int ticksLeft)
+        {
+            if (clip == null || pawn.Drawer?.renderer == null) return false;
+            ticksLeft = clip.durationTicks;
+            pawn.Drawer.renderer.SetAnimation(clip);
+            return true;
+        }
+
         public static void TriggerAttackOn(Pawn pawn, int durationTicks = 36)
         {
             pawn?.TryGetComp<CompOrdealAnimator>()?.TriggerAttack(durationTicks);

@@ -1,6 +1,7 @@
 using LCAnomalyOrdeals.DefOfs;
 using LCAnomalyOrdeals.Render;
 using LCAnomalyOrdeals.Vfx;
+using LCAnomalyCore.Interface;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -14,7 +15,7 @@ namespace LCAnomalyOrdeals.Comps
     /// - 四色收尾人：红/白/黑/苍白专属武器骨骼挥击与光束/震荡/传送蓄力（Attack / Special）；
     /// - 爪牙：机械巨爪前冲斩击（Attack）+ 红/蓝/绿血清注射准备与冲锋（Serum）+ 打断后跪地硬直（Groggy）。
     /// </summary>
-    public class CompWhiteAndIndigoOrdeal : ThingComp, IOrdealArticulatedComp
+    public class CompWhiteAndIndigoOrdeal : ThingComp, IOrdealArticulatedComp, ILCMeleeAnimation
     {
         private bool isFacingLeft;
         private int attackAnimTicksLeft;
@@ -60,21 +61,22 @@ namespace LCAnomalyOrdeals.Comps
             UpdateAnimation(pawn);
         }
 
-        public void NotifyMeleeAttack(Thing target)
+        public bool TryPlayMeleeAnimation(Thing target)
         {
             Pawn pawn = Pawn;
-            if (pawn == null || !pawn.Spawned || pawn.Map == null)
-            {
-                return;
-            }
+            if (pawn?.Spawned != true) return false;
+            if (eatAnimTicksLeft > 0 || specialAnimTicksLeft > 0 || groggyAnimTicksLeft > 0
+                || pawn.stances?.stunner?.Stunned == true) return true;
+            if (target != null) UpdateFacingToward(pawn, target.Position);
 
-            if (target != null)
-            {
-                UpdateFacingToward(pawn, target.Position);
-            }
+            return CompOrdealAnimator.PlayMeleeClip(pawn, ResolveDesiredAnimation(pawn, startMelee: true), ref attackAnimTicksLeft);
+        }
 
-            attackAnimTicksLeft = Archetype == WhiteOrIndigoArchetype.TheClaw ? 44 : 40;
-            Vector3 fxPos = target != null ? target.DrawPos : pawn.DrawPos;
+        public void NotifyMeleeHit(Pawn target)
+        {
+            Pawn pawn = Pawn;
+            if (pawn?.Spawned != true) return;
+            Vector3 fxPos = target.DrawPos;
             switch (Archetype)
             {
                 case WhiteOrIndigoArchetype.IndigoSweeper:
@@ -179,32 +181,32 @@ namespace LCAnomalyOrdeals.Comps
             }
         }
 
-        private AnimationDef ResolveDesiredAnimation(Pawn pawn)
+        private AnimationDef ResolveDesiredAnimation(Pawn pawn, bool startMelee = false)
         {
             bool moving = pawn.pather != null && pawn.pather.Moving;
             switch (Archetype)
             {
                 case WhiteOrIndigoArchetype.IndigoSweeper:
                     if (eatAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_IndigoNoon_Eat;
-                    if (attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_IndigoNoon_Attack;
+                    if (startMelee || attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_IndigoNoon_Attack;
                     return moving ? OrdealDefOf.LCOrdeal_IndigoNoon_Walk : OrdealDefOf.LCOrdeal_IndigoNoon_Idle;
                 case WhiteOrIndigoArchetype.FixerRed:
                     if (specialAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerRed_Special;
-                    if (attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerRed_Attack;
+                    if (startMelee || attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerRed_Attack;
                     return moving ? OrdealDefOf.LCOrdeal_FixerRed_Walk : OrdealDefOf.LCOrdeal_FixerRed_Idle;
                 case WhiteOrIndigoArchetype.FixerWhite:
                     if (specialAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerWhite_Special;
-                    if (attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerWhite_Attack;
+                    if (startMelee || attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerWhite_Attack;
                     return moving ? OrdealDefOf.LCOrdeal_FixerWhite_Walk : OrdealDefOf.LCOrdeal_FixerWhite_Idle;
                 case WhiteOrIndigoArchetype.FixerBlack:
-                    if (attackAnimTicksLeft > 0 || specialAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerBlack_Attack;
+                    if (startMelee || attackAnimTicksLeft > 0 || specialAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerBlack_Attack;
                     return moving ? OrdealDefOf.LCOrdeal_FixerBlack_Walk : OrdealDefOf.LCOrdeal_FixerBlack_Idle;
                 case WhiteOrIndigoArchetype.FixerPale:
-                    if (attackAnimTicksLeft > 0 || specialAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerPale_Attack;
+                    if (startMelee || attackAnimTicksLeft > 0 || specialAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_FixerPale_Attack;
                     return moving ? OrdealDefOf.LCOrdeal_FixerPale_Walk : OrdealDefOf.LCOrdeal_FixerPale_Idle;
                 default:
                     if (groggyAnimTicksLeft > 0 || pawn.stances?.stunner?.Stunned == true) return OrdealDefOf.LCOrdeal_WhiteClaw_Groggy;
-                    if (attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_WhiteClaw_Attack;
+                    if (startMelee || attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_WhiteClaw_Attack;
                     if (specialAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_WhiteClaw_Serum;
                     return moving ? OrdealDefOf.LCOrdeal_WhiteClaw_Walk : OrdealDefOf.LCOrdeal_WhiteClaw_Idle;
             }

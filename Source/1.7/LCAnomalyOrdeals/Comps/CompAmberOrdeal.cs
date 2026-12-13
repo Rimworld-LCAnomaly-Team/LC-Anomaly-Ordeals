@@ -3,6 +3,7 @@ using LCAnomalyOrdeals.DefOfs;
 using LCAnomalyOrdeals.Render;
 using LCAnomalyOrdeals.Utilities;
 using LCAnomalyOrdeals.Vfx;
+using LCAnomalyCore.Interface;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -16,7 +17,7 @@ namespace LCAnomalyOrdeals.Comps
     /// - 琥珀黄昏：三段式可视钻地（DigIn -> 地下潜行土浪 -> DigOut 破土红伤重击）+ 弓身吐卵孵化（Spawn）+ 巨颚啃噬（Eat）；
     /// - 琥珀午夜：巨型竖立母虫三段式破土重压 + 裂瓣咆哮（左右卵囊巨瓣向两侧张开，露出中央锯齿内颚嘶鸣并喷吐琥珀黄昏）。
     /// </summary>
-    public class CompAmberOrdeal : ThingComp, IOrdealArticulatedComp
+    public class CompAmberOrdeal : ThingComp, IOrdealArticulatedComp, ILCMeleeAnimation
     {
         private bool isFacingLeft;
         private int attackAnimTicksLeft;
@@ -83,21 +84,21 @@ namespace LCAnomalyOrdeals.Comps
             UpdateAnimation(pawn);
         }
 
-        public void NotifyMeleeAttack(Thing target)
+        public bool TryPlayMeleeAnimation(Thing target)
         {
             Pawn pawn = Pawn;
-            if (pawn == null || !pawn.Spawned || pawn.Map == null || IsBurrowing)
-            {
-                return;
-            }
+            if (pawn?.Spawned != true) return false;
+            if (IsBurrowing || spawnAnimTicksLeft > 0) return true;
+            if (target != null && Tier == AmberOrdealTier.Dusk) UpdateFacingToward(pawn, target.Position);
 
-            if (target != null && Tier == AmberOrdealTier.Dusk)
-            {
-                UpdateFacingToward(pawn, target.Position);
-            }
+            return CompOrdealAnimator.PlayMeleeClip(pawn, ResolveDesiredAnimation(pawn, startMelee: true), ref attackAnimTicksLeft);
+        }
 
-            attackAnimTicksLeft = Tier == AmberOrdealTier.Midnight ? 56 : 42;
-            Vector3 fxPos = target != null ? target.DrawPos : pawn.DrawPos;
+        public void NotifyMeleeHit(Pawn target)
+        {
+            Pawn pawn = Pawn;
+            if (pawn?.Spawned != true || IsBurrowing) return;
+            Vector3 fxPos = target.DrawPos;
             Color amberFx = new Color(0.94f, 0.54f, 0.14f, 0.92f);
             if (Tier == AmberOrdealTier.Midnight)
             {
@@ -274,21 +275,21 @@ namespace LCAnomalyOrdeals.Comps
             }
         }
 
-        private AnimationDef ResolveDesiredAnimation(Pawn pawn)
+        private AnimationDef ResolveDesiredAnimation(Pawn pawn, bool startMelee = false)
         {
             if (Tier == AmberOrdealTier.Dusk)
             {
                 if (digInTicksLeft > 0) return OrdealDefOf.LCOrdeal_AmberDusk_DigIn;
                 if (digOutTicksLeft > 0) return OrdealDefOf.LCOrdeal_AmberDusk_DigOut;
                 if (spawnAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_AmberDusk_Spawn;
-                if (attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_AmberDusk_Attack;
+                if (startMelee || attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_AmberDusk_Attack;
                 bool moving = pawn.pather != null && pawn.pather.Moving;
                 return moving ? OrdealDefOf.LCOrdeal_AmberDusk_Walk : OrdealDefOf.LCOrdeal_AmberDusk_Idle;
             }
 
             if (digInTicksLeft > 0) return OrdealDefOf.LCOrdeal_AmberMidnight_DigIn;
             if (digOutTicksLeft > 0) return OrdealDefOf.LCOrdeal_AmberMidnight_DigOut;
-            if (spawnAnimTicksLeft > 0 || attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_AmberMidnight_Roar;
+            if (spawnAnimTicksLeft > 0 || startMelee || attackAnimTicksLeft > 0) return OrdealDefOf.LCOrdeal_AmberMidnight_Roar;
             return OrdealDefOf.LCOrdeal_AmberMidnight_Idle;
         }
     }
