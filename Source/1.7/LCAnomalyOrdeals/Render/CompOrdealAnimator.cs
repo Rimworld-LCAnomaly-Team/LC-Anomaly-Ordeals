@@ -109,6 +109,16 @@ namespace LCAnomalyOrdeals.Render
             }
         }
 
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            Scribe_Values.Look(ref attackTicksRemaining, "ordealAnimAttackTicks");
+            Scribe_Values.Look(ref specialTicksRemaining, "ordealAnimSpecialTicks");
+            Scribe_Values.Look(ref chargeIntensity, "ordealAnimCharge");
+            Scribe_Values.Look(ref tintOverride, "ordealAnimTint", Color.white);
+            Scribe_Values.Look(ref tintTicksRemaining, "ordealAnimTintTicks");
+        }
+
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             foreach (Gizmo g in base.CompGetGizmosExtra())

@@ -8,9 +8,9 @@ foreach ($file in $xmlFiles) {
     $document.Load($file.FullName)
 }
 
-function Get-LanguageKeys([string]$languageFolder, [string]$subFolder) {
+function Get-LanguageKeys([string]$languageFolder, [string]$subFolder, [string]$modRoot = $root) {
     $keys = New-Object 'System.Collections.Generic.HashSet[string]'
-    $folder = Join-Path $root "1.7\Languages\$languageFolder\$subFolder"
+    $folder = Join-Path $modRoot "1.7\Languages\$languageFolder\$subFolder"
     if (-not (Test-Path -LiteralPath $folder)) {
         return $keys
     }
@@ -42,7 +42,7 @@ if ($missingEnglish.Count -gt 0 -or $missingChinese.Count -gt 0) {
 }
 
 $referencedKeys = New-Object 'System.Collections.Generic.HashSet[string]'
-Get-ChildItem -LiteralPath (Join-Path $root "1.7\Defs") -Recurse -File -Filter "*.xml" | ForEach-Object {
+Get-ChildItem -LiteralPath (Join-Path $root "1.7\Defs"), (Join-Path $root "1.7\Patches") -Recurse -File -Filter "*.xml" | ForEach-Object {
     $doc = New-Object System.Xml.XmlDocument
     $doc.Load($_.FullName)
     foreach ($node in $doc.SelectNodes("//*")) {
@@ -57,7 +57,11 @@ Get-ChildItem -LiteralPath (Join-Path $root "Source\1.7") -Recurse -File -Filter
         [void]$referencedKeys.Add($match.Groups[1].Value)
     }
 }
-$missingReferenced = @($referencedKeys | Where-Object { $englishKeys -notcontains $_ -or $chineseKeys -notcontains $_ })
+# 发展节点和补丁复用必需依赖 Story 的译文。两种语言都必须提供对应的键。
+$storyRoot = Join-Path $root '..\LC-Anomaly-Story'
+$availableEnglish = $englishKeys + @(Get-LanguageKeys "English" "Keyed" $storyRoot)
+$availableChinese = $chineseKeys + @(Get-LanguageKeys "ChineseSimplified" "Keyed" $storyRoot)
+$missingReferenced = @($referencedKeys | Where-Object { $availableEnglish -cnotcontains $_ -or $availableChinese -cnotcontains $_ })
 if ($missingReferenced.Count -gt 0) {
     throw "Referenced translation keys are missing: $($missingReferenced -join ', ')"
 }
@@ -91,17 +95,14 @@ $storyNodes = (Join-Path $root '..\LC-Anomaly-Story\1.7\Defs\CompanyDevelopmentD
 if (Test-Path -LiteralPath $storyNodes) {
     $document = New-Object System.Xml.XmlDocument
     $document.Load($storyNodes)
-    $xpath = '/Defs/LCAnomalyStory.Defs.CompanyDevelopmentDef[defName="LCStory_BasicEnergyManagement"]/conditions/li[@Class="LCAnomalyStory.Conditions.DevelopmentCondition_ExaminationPassed"]/examination'
-    if (-not $document.SelectSingleNode($xpath)) {
-        throw "StoryDawnGate.xml no longer matches LCStory_BasicEnergyManagement."
-    }
-    $noonXpath = '/Defs/LCAnomalyStory.Defs.CompanyDevelopmentDef[defName="LCStory_OrganizationalIntegration"]/conditions/li[@Class="LCAnomalyStory.Conditions.DevelopmentCondition_StatisticAtLeast"]'
-    if (-not $document.SelectSingleNode($noonXpath)) {
-        throw "StoryNoonGate.xml no longer matches LCStory_OrganizationalIntegration."
-    }
-    $duskXpath = '/Defs/LCAnomalyStory.Defs.CompanyDevelopmentDef[defName="LCStory_InstitutionalCrisis"]/conditions/li[@Class="LCAnomalyStory.Conditions.DevelopmentCondition_StatisticAtLeast"]'
-    if (-not $document.SelectSingleNode($duskXpath)) {
-        throw "StoryDuskGate.xml no longer matches LCStory_InstitutionalCrisis."
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $root '1.7\Patches') -Filter 'Story*Gate.xml') {
+        $patch = [xml]::new()
+        $patch.Load($file.FullName)
+        foreach ($selector in $patch.SelectNodes('/Patch/Operation/xpath')) {
+            if (-not $document.SelectSingleNode($selector.InnerText)) {
+                throw "$($file.Name) no longer matches Story: $($selector.InnerText)"
+            }
+        }
     }
 }
 

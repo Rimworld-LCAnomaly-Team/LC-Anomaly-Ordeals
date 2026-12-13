@@ -125,6 +125,7 @@
 
   <PawnKindDef ParentName="LCOrdeal_KindBase">
     <defName>LCOrdeal_CrimsonNoon</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.94</scale></li></modExtensions>
     <label>The Harmony of Skin</label>
     <race>LCOrdeal_Race_CrimsonNoon</race>
     <combatPower>260</combatPower>
@@ -183,6 +184,7 @@
 
   <PawnKindDef ParentName="LCOrdeal_KindBase">
     <defName>LCOrdeal_VioletNoon</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.81</scale></li></modExtensions>
     <label>Grant Us Love</label>
     <race>LCOrdeal_Race_VioletNoon</race>
     <combatPower>170</combatPower>
@@ -241,6 +243,7 @@
 
   <PawnKindDef ParentName="LCOrdeal_KindBase">
     <defName>LCOrdeal_AmberDusk</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.9</scale></li></modExtensions>
     <label>The Food Chain</label>
     <race>LCOrdeal_Race_AmberDusk</race>
     <combatPower>360</combatPower>
@@ -255,6 +258,7 @@
 
   <PawnKindDef ParentName="LCOrdeal_KindBase">
     <defName>LCOrdeal_CrimsonDusk</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.78</scale></li></modExtensions>
     <label>The Struggle at the Climax</label>
     <race>LCOrdeal_Race_CrimsonDusk</race>
     <combatPower>430</combatPower>
@@ -270,6 +274,7 @@
 
   <PawnKindDef ParentName="LCOrdeal_KindBase">
     <defName>LCOrdeal_GreenDusk</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.66</scale></li></modExtensions>
     <label>Where We Must Reach</label>
     <race>LCOrdeal_Race_GreenDusk</race>
     <combatPower>500</combatPower>
@@ -284,27 +289,41 @@
   </PawnKindDef>
 
   <PawnKindDef ParentName="LCOrdeal_KindBase">
-    <defName>LCOrdeal_AmberMidnight</defName><label>The Eternal Meal</label><race>LCOrdeal_Race_AmberMidnight</race><combatPower>850</combatPower><showInDebugSpawner>true</showInDebugSpawner><defaultFactionDef>Mechanoid</defaultFactionDef><forceDeathOnDowned>true</forceDeathOnDowned>
+    <defName>LCOrdeal_AmberMidnight</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.67</scale></li></modExtensions>
+    <label>The Eternal Meal</label><race>LCOrdeal_Race_AmberMidnight</race><combatPower>850</combatPower><showInDebugSpawner>true</showInDebugSpawner><defaultFactionDef>Mechanoid</defaultFactionDef><forceDeathOnDowned>true</forceDeathOnDowned>
     <lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberMidnight</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>4.4</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/AmberMidnight</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>4.4</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages>
   </PawnKindDef>
 
   <PawnKindDef ParentName="LCOrdeal_KindBase">
-    <defName>LCOrdeal_GreenMidnight</defName><label>Helix of the End</label><race>LCOrdeal_Race_GreenMidnight</race><combatPower>1200</combatPower><showInDebugSpawner>true</showInDebugSpawner><forceDeathOnDowned>true</forceDeathOnDowned>
+    <defName>LCOrdeal_GreenMidnight</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.58</scale><offset>(0, -0.11)</offset></li></modExtensions>
+    <label>Helix of the End</label><race>LCOrdeal_Race_GreenMidnight</race><combatPower>1200</combatPower><showInDebugSpawner>true</showInDebugSpawner><forceDeathOnDowned>true</forceDeathOnDowned>
     <lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/GreenMidnight</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>4.8</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/GreenMidnight</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>4.8</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages><weaponMoney>0~0</weaponMoney><weaponTags />
   </PawnKindDef>
 
   <PawnKindDef Name="LCOrdeal_VioletMidnightBase" ParentName="LCOrdeal_KindBase" Abstract="True">
     <combatPower>650</combatPower><showInDebugSpawner>true</showInDebugSpawner><forceDeathOnDowned>true</forceDeathOnDowned><weaponMoney>0~0</weaponMoney><weaponTags />
   </PawnKindDef>
-  <PawnKindDef ParentName="LCOrdeal_VioletMidnightBase"><defName>LCOrdeal_VioletMidnightRed</defName><label>Shrine of Red</label><race>LCOrdeal_Race_VioletMidnightRed</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightRed</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightRed</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
-  <PawnKindDef ParentName="LCOrdeal_VioletMidnightBase"><defName>LCOrdeal_VioletMidnightWhite</defName><label>Shrine of White</label><race>LCOrdeal_Race_VioletMidnightWhite</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightWhite</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightWhite</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
-  <PawnKindDef ParentName="LCOrdeal_VioletMidnightBase"><defName>LCOrdeal_VioletMidnightBlack</defName><label>Shrine of Black</label><race>LCOrdeal_Race_VioletMidnightBlack</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightBlack</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightBlack</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
-  <PawnKindDef ParentName="LCOrdeal_VioletMidnightBase"><defName>LCOrdeal_VioletMidnightPale</defName><label>Shrine of Pale</label><race>LCOrdeal_Race_VioletMidnightPale</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightPale</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightPale</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
+  <PawnKindDef ParentName="LCOrdeal_VioletMidnightBase"><defName>LCOrdeal_VioletMidnightRed</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.59</scale><offset>(0, 0.03)</offset></li></modExtensions>
+    <label>Shrine of Red</label><race>LCOrdeal_Race_VioletMidnightRed</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightRed</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightRed</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
+  <PawnKindDef ParentName="LCOrdeal_VioletMidnightBase"><defName>LCOrdeal_VioletMidnightWhite</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.59</scale><offset>(0, 0.03)</offset></li></modExtensions>
+    <label>Shrine of White</label><race>LCOrdeal_Race_VioletMidnightWhite</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightWhite</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightWhite</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
+  <PawnKindDef ParentName="LCOrdeal_VioletMidnightBase"><defName>LCOrdeal_VioletMidnightBlack</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.59</scale><offset>(0, 0.03)</offset></li></modExtensions>
+    <label>Shrine of Black</label><race>LCOrdeal_Race_VioletMidnightBlack</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightBlack</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightBlack</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
+  <PawnKindDef ParentName="LCOrdeal_VioletMidnightBase"><defName>LCOrdeal_VioletMidnightPale</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.59</scale><offset>(0, 0.03)</offset></li></modExtensions>
+    <label>Shrine of Pale</label><race>LCOrdeal_Race_VioletMidnightPale</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightPale</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/VioletMidnightPale</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>3.6</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
 
   <PawnKindDef Name="LCOrdeal_WhiteFixerBase" ParentName="LCOrdeal_KindBase" Abstract="True"><combatPower>650</combatPower><showInDebugSpawner>true</showInDebugSpawner><forceDeathOnDowned>true</forceDeathOnDowned><weaponMoney>0~0</weaponMoney><weaponTags /></PawnKindDef>
   <PawnKindDef ParentName="LCOrdeal_WhiteFixerBase"><defName>LCOrdeal_WhiteFixerRed</defName><label>Red Fixer</label><race>LCOrdeal_Race_WhiteFixerRed</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteFixerRed</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.1</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteFixerRed</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.1</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
   <PawnKindDef ParentName="LCOrdeal_WhiteFixerBase"><defName>LCOrdeal_WhiteFixerWhite</defName><label>White Fixer</label><race>LCOrdeal_Race_WhiteFixerWhite</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteFixerWhite</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.1</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteFixerWhite</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.1</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
   <PawnKindDef ParentName="LCOrdeal_WhiteFixerBase"><defName>LCOrdeal_WhiteFixerBlack</defName><label>Black Fixer</label><race>LCOrdeal_Race_WhiteFixerBlack</race><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteFixerBlack</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.25</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteFixerBlack</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.25</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
   <PawnKindDef ParentName="LCOrdeal_WhiteFixerBase"><defName>LCOrdeal_WhiteFixerPale</defName><label>Pale Fixer</label><race>LCOrdeal_Race_WhiteFixerPale</race><combatPower>760</combatPower><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteFixerPale</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.1</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteFixerPale</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.1</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages></PawnKindDef>
-  <PawnKindDef ParentName="LCOrdeal_KindBase"><defName>LCOrdeal_WhiteClaw</defName><label>The Claw</label><race>LCOrdeal_Race_WhiteClaw</race><combatPower>1400</combatPower><showInDebugSpawner>true</showInDebugSpawner><forceDeathOnDowned>true</forceDeathOnDowned><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteClaw</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.85</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteClaw</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.85</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages><weaponMoney>0~0</weaponMoney><weaponTags /></PawnKindDef>
+  <PawnKindDef ParentName="LCOrdeal_KindBase"><defName>LCOrdeal_WhiteClaw</defName>
+    <modExtensions><li Class="LCAnomalyCore.ModExtensions.PortraitFraming"><scale>0.89</scale></li></modExtensions>
+    <label>The Claw</label><race>LCOrdeal_Race_WhiteClaw</race><combatPower>1400</combatPower><showInDebugSpawner>true</showInDebugSpawner><forceDeathOnDowned>true</forceDeathOnDowned><lifeStages><li><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteClaw</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.85</drawSize><color>(255,255,255)</color></bodyGraphicData></li><li MayRequire="Ludeon.RimWorld.Biotech"><bodyGraphicData><texPath>Things/Pawn/Ordeals/WhiteClaw</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>2.85</drawSize><color>(255,255,255)</color></bodyGraphicData></li></lifeStages><weaponMoney>0~0</weaponMoney><weaponTags /></PawnKindDef>
 </Defs>

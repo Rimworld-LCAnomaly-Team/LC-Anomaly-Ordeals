@@ -37,6 +37,16 @@ namespace LCAnomalyOrdeals.Render
             return true;
         }
 
+        public override MaterialPropertyBlock GetMaterialPropertyBlock(PawnRenderNode node, Material material, PawnDrawParms parms)
+        {
+            // 分层渲染也要显示特殊动作的提示色。沿用原版逐节点属性块，避免给共享材质染色。
+            if (!parms.Portrait && !parms.Statue && parms.pawn?.TryGetComp<CompOrdealAnimator>() is { } animator)
+            {
+                parms.tint *= animator.CurrentTint;
+            }
+            return base.GetMaterialPropertyBlock(node, material, parms);
+        }
+
         protected override Material GetMaterial(PawnRenderNode node, PawnDrawParms parms)
         {
             PawnRenderNode_DawnPart dNode = node as PawnRenderNode_DawnPart;
