@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LCAnomalyOrdeals.Comps;
+using LCAnomalyCore.Render;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -10,12 +11,28 @@ namespace LCAnomalyOrdeals.Render
     public class PawnRenderNode_DawnPart : PawnRenderNode
     {
         private readonly Dictionary<string, Graphic> cachedGraphics = new Dictionary<string, Graphic>();
+        internal readonly IOrdealArticulatedComp Motion;
+        private (bool left, bool alert, bool hidden)? drawnState;
 
         public PawnRenderNodeProperties_DawnPart PartProps => Props as PawnRenderNodeProperties_DawnPart;
 
         public PawnRenderNode_DawnPart(Pawn pawn, PawnRenderNodeProperties props, PawnRenderTree tree)
             : base(pawn, props, tree)
         {
+            Motion = FindArticulatedComp(pawn);
+        }
+
+        // The engine caches draw requests, including sprite UVs. Only the group root needs
+        // to compare state. Hidden parts never reach GetMesh, including the whole tree underground.
+        private (bool left, bool alert, bool hidden) VisualState =>
+            (Motion.IsFacingLeft, Motion.IsAlertVisual, Motion.IsBurrowedHidden);
+
+        public override bool RecacheRequested => base.RecacheRequested ||
+            (drawnState.HasValue && drawnState.Value != VisualState);
+
+        internal void RecordGroupState()
+        {
+            if (PartProps.isGroupRoot && Motion != null) drawnState = VisualState;
         }
 
         public override bool FlipGraphic(PawnDrawParms parms) => false;
@@ -46,7 +63,7 @@ namespace LCAnomalyOrdeals.Render
                 return false;
             }
 
-            IOrdealArticulatedComp comp = FindArticulatedComp(parms.pawn);
+            IOrdealArticulatedComp comp = Motion;
             if (comp != null)
             {
                 return comp.IsFacingLeft;
@@ -57,7 +74,8 @@ namespace LCAnomalyOrdeals.Render
 
         public override Mesh GetMesh(PawnDrawParms parms)
         {
-            return meshSet?.MeshAt(Rot4.South);
+            if (meshSet == null) return null;
+            return ResolveGraphic(parms)?.MeshAt(Rot4.South) ?? meshSet.MeshAt(Rot4.South);
         }
 
         public override GraphicMeshSet MeshSetFor(Pawn pawn)
@@ -91,7 +109,7 @@ namespace LCAnomalyOrdeals.Render
                 ? ShaderDatabase.Transparent
                 : ShaderDatabase.Cutout;
 
-            Graphic created = GraphicDatabase.Get<Graphic_Single>(path, shader, Vector2.one, Color.white);
+            Graphic created = GraphicDatabase.Get<Graphic_LCAtlasSprite>(path, shader, Vector2.one, Color.white);
             if (created != null)
             {
                 cachedGraphics[path] = created;
@@ -112,7 +130,7 @@ namespace LCAnomalyOrdeals.Render
             bool useAlt = false;
             if (!parms.Portrait && p.useAltWhenAlert)
             {
-                IOrdealArticulatedComp comp = FindArticulatedComp(parms.pawn);
+                IOrdealArticulatedComp comp = Motion;
                 if (comp != null && comp.IsAlertVisual)
                 {
                     useAlt = true;

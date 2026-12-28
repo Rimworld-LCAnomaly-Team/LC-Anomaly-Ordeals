@@ -1,0 +1,3 @@
+ArtSource/**/*.png binary
+ArtSource/TextureIndex.tsv text eol=lf
+1.7/LCAtlas.tsv text eol=lf

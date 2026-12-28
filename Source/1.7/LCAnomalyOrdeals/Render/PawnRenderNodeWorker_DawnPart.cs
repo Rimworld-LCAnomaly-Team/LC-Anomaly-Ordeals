@@ -16,9 +16,10 @@ namespace LCAnomalyOrdeals.Render
                 return false;
             }
 
-            if (!parms.Portrait)
+            if (!parms.Portrait && node is PawnRenderNode_DawnPart part)
             {
-                IOrdealArticulatedComp comp = PawnRenderNode_DawnPart.FindArticulatedComp(parms.pawn);
+                part.RecordGroupState();
+                IOrdealArticulatedComp comp = part.Motion;
                 if (comp != null)
                 {
                     if (comp.IsBurrowedHidden)
@@ -26,8 +27,7 @@ namespace LCAnomalyOrdeals.Render
                         return false;
                     }
 
-                    PawnRenderNodeProperties_DawnPart p = (node as PawnRenderNode_DawnPart)?.PartProps;
-                    if (p != null && p.showOnlyWhenAlert && !comp.IsAlertVisual)
+                    if (part.PartProps.showOnlyWhenAlert && !comp.IsAlertVisual)
                     {
                         return false;
                     }
@@ -103,7 +103,7 @@ namespace LCAnomalyOrdeals.Render
             PawnRenderNodeProperties_DawnPart p = dNode?.PartProps;
             if (!parms.Portrait && p != null && p.useEmitterSpin)
             {
-                IOrdealArticulatedComp comp = PawnRenderNode_DawnPart.FindArticulatedComp(parms.pawn);
+                IOrdealArticulatedComp comp = dNode.Motion;
                 if (comp != null)
                 {
                     angle += comp.EmitterSpinAngle;
@@ -121,7 +121,8 @@ namespace LCAnomalyOrdeals.Render
         public override Vector3 ScaleFor(PawnRenderNode node, PawnDrawParms parms)
         {
             Vector3 scale = base.ScaleFor(node, parms);
-            PawnRenderNodeProperties_DawnPart p = (node as PawnRenderNode_DawnPart)?.PartProps;
+            PawnRenderNode_DawnPart dNode = node as PawnRenderNode_DawnPart;
+            PawnRenderNodeProperties_DawnPart p = dNode?.PartProps;
             if (p == null)
             {
                 return scale;
@@ -132,7 +133,7 @@ namespace LCAnomalyOrdeals.Render
                 float s = p.drawScale;
                 if (!parms.Portrait)
                 {
-                    IOrdealArticulatedComp comp = PawnRenderNode_DawnPart.FindArticulatedComp(parms.pawn);
+                    IOrdealArticulatedComp comp = dNode.Motion;
                     if (comp != null && comp.ChargeProgress > 0.05f)
                     {
                         s *= 1f + comp.ChargeProgress * 0.24f;
@@ -147,7 +148,7 @@ namespace LCAnomalyOrdeals.Render
             }
             else if (p.isChargeCore && !parms.Portrait)
             {
-                IOrdealArticulatedComp comp = PawnRenderNode_DawnPart.FindArticulatedComp(parms.pawn);
+                IOrdealArticulatedComp comp = dNode.Motion;
                 if (comp != null)
                 {
                     float pulse = 1f + comp.ChargeProgress * 0.35f;

@@ -16,6 +16,7 @@ using LCAnomalyStory.Defs;
 using LCAnomalyStory.Examinations;
 using RimWorld;
 using UnityEngine;
+using LCAnomalyCore.Util;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
@@ -28,6 +29,7 @@ namespace LCAnomalyOrdeals.Examinations
         private const string VariantKey = "LCAnomalyOrdeals.dawn.variant";
         private const string MapIdKey = "LCAnomalyOrdeals.dawn.mapId";
         private const string TargetIdsKey = "LCAnomalyOrdeals.dawn.targetIds";
+        private static readonly OrdealTargetRoster Roster = new(MapIdKey, TargetIdsKey);
         private const string NextSpecialTickKey = "LCAnomalyOrdeals.dawn.nextSpecialTick";
         private const string VioletMatureTickKey = "LCAnomalyOrdeals.dawn.violetMatureTick";
 
@@ -77,7 +79,7 @@ namespace LCAnomalyOrdeals.Examinations
             DawnVariant variant = debugForcedVariant ?? (DawnVariant)Rand.RangeInclusive(0, 3);
             debugForcedVariant = null;
             DawnOrdealSettings settings = Settings;
-            int population = Math.Max(1, OrdealTargetUtility.AllTargets(map).Count);
+            int population = Math.Max(1, OrdealTargetUtility.TargetCount(map));
             int count = TargetCount(variant, population, settings);
             PawnKindDef pawnKind = PawnKindFor(variant);
             List<Pawn> spawned = new List<Pawn>();
@@ -96,7 +98,7 @@ namespace LCAnomalyOrdeals.Examinations
                 IntVec3 cell;
                 if (!RCellFinder.TryFindRandomPawnEntryCell(out cell, map, CellFinder.EdgeRoadChance_Hostile, true))
                 {
-                    Cleanup(context);
+                    Roster.Cleanup(context);
                     context.Fail("LCOrdeal_DawnSpawnFailed".Translate());
                     return;
                 }
@@ -126,7 +128,7 @@ namespace LCAnomalyOrdeals.Examinations
         public override void OnLoaded(ExaminationContext context)
         {
             base.OnLoaded(context);
-            if (FindMap(context) == null)
+            if (Roster.FindMap(context) == null)
             {
                 context.Fail("LCOrdeal_DawnNoMap".Translate());
             }
@@ -136,7 +138,7 @@ namespace LCAnomalyOrdeals.Examinations
         {
             base.Tick(context);
 
-            Map map = FindMap(context);
+            Map map = Roster.FindMap(context);
             if (map == null)
             {
                 context.Fail("LCOrdeal_DawnNoMap".Translate());
@@ -145,8 +147,7 @@ namespace LCAnomalyOrdeals.Examinations
 
             DawnVariant variant = ReadVariant(context);
             DawnOrdealSettings settings = Settings;
-            List<Pawn> targets = LivingTargets(context, map);
-            SaveTargetIds(context, targets.Select(target => target.thingIDNumber));
+            List<Pawn> targets = Roster.Refresh(context, map);
 
             if (targets.Count == 0)
             {
@@ -195,8 +196,8 @@ namespace LCAnomalyOrdeals.Examinations
 
         public override ExaminationOutcome Evaluate(ExaminationContext context)
         {
-            Map map = FindMap(context);
-            if (map != null && LivingTargets(context, map).Count == 0)
+            Map map = Roster.FindMap(context);
+            if (map != null && Roster.Count(context, map, stopAtFirst: true) == 0)
             {
                 return ExaminationOutcome.Passed;
             }
@@ -205,11 +206,11 @@ namespace LCAnomalyOrdeals.Examinations
 
         public override void OnPassed(ExaminationContext context)
         {
-            Map map = FindMap(context);
+            Map map = Roster.FindMap(context);
             DawnOrdealSettings settings = Settings;
             int reward = settings.rewardBase
                 + (map == null ? 0 : settings.rewardPerColonist * map.mapPawns.FreeColonistsSpawnedCount);
-            Cleanup(context);
+            Roster.Cleanup(context);
             SpawnReward(map, reward);
             OrdealTargetUtility.GrantOrdealSuppressionLoopRewards(map, 1);
             GameComponent_DawnPresentation.ShowEnd(ReadVariant(context).ToString(), true);
@@ -219,21 +220,21 @@ namespace LCAnomalyOrdeals.Examinations
         public override void OnFailed(ExaminationContext context)
         {
             GameComponent_DawnPresentation.ShowEnd(ReadVariant(context).ToString(), false);
-            Cleanup(context);
+            Roster.Cleanup(context);
             base.OnFailed(context);
         }
 
         public override void OnCancelled(ExaminationContext context)
         {
-            Cleanup(context);
+            Roster.Cleanup(context);
             base.OnCancelled(context);
         }
 
         public override IEnumerable<string> ProgressLines(ExaminationContext context)
         {
             DawnVariant variant = ReadVariant(context);
-            Map map = FindMap(context);
-            int remaining = map == null ? 0 : LivingTargets(context, map).Count;
+            Map map = Roster.FindMap(context);
+            int remaining = map == null ? 0 : Roster.Count(context, map);
             yield return "LCOrdeal_DawnVariant".Translate() + ": " + VariantName(variant);
             yield return "LCOrdeal_DawnTargets".Translate() + ": " + remaining;
 
@@ -253,12 +254,6 @@ namespace LCAnomalyOrdeals.Examinations
                 return Find.CurrentMap;
             }
             return Find.Maps.FirstOrDefault(map => map.IsPlayerHome && map.mapPawns.AnyFreeColonistSpawned);
-        }
-
-        private static Map FindMap(ExaminationContext context)
-        {
-            int mapId = (int)context.GetLong(MapIdKey, -1L);
-            return Find.Maps.FirstOrDefault(map => map.uniqueID == mapId);
         }
 
         private static DawnVariant ReadVariant(ExaminationContext context)
@@ -318,32 +313,9 @@ namespace LCAnomalyOrdeals.Examinations
             return ("LCOrdeal_" + variant + "Quote").Translate();
         }
 
-        private static List<int> TargetIds(ExaminationContext context)
-        {
-            string value = context.GetString(TargetIdsKey, string.Empty);
-            List<int> result = new List<int>();
-            foreach (string part in value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
-            {
-                int id;
-                if (int.TryParse(part, out id))
-                {
-                    result.Add(id);
-                }
-            }
-            return result;
-        }
-
         private static void SaveTargetIds(ExaminationContext context, IEnumerable<int> ids)
         {
             context.SetString(TargetIdsKey, string.Join(",", ids.Distinct()));
-        }
-
-        private static List<Pawn> LivingTargets(ExaminationContext context, Map map)
-        {
-            HashSet<int> ids = new HashSet<int>(TargetIds(context));
-            return map.mapPawns.AllPawnsSpawned
-                .Where(pawn => ids.Contains(pawn.thingIDNumber) && !pawn.Dead && !pawn.Destroyed)
-                .ToList();
         }
 
         private static void BurrowAmberTargets(Map map, IEnumerable<Pawn> targets, DawnOrdealSettings settings)
@@ -387,12 +359,7 @@ namespace LCAnomalyOrdeals.Examinations
 
         private static void RetargetCrimsonSaboteurs(Map map, IEnumerable<Pawn> targets)
         {
-            List<Building> priorities = map.listerThings.AllThings
-                .OfType<Building>()
-                .Where(building => building.Faction == Faction.OfPlayer
-                    && (building.def.defName == "LC_ContainmentTerminal"
-                        || building.TryGetComp<CompPowerTrader>() != null))
-                .ToList();
+            List<Building> priorities = OrdealTargetUtility.SabotageTargets(map);
             if (priorities.Count == 0)
             {
                 return;
@@ -452,7 +419,7 @@ namespace LCAnomalyOrdeals.Examinations
             PulseBlackDamage(map, fruit, settings.violetPsychicDamage, settings.violetBlastRadius);
 
             int affectedPlatforms = 0;
-            foreach (Building building in map.listerBuildings.allBuildingsColonist)
+            foreach (Building building in LCContainmentUtility.ColonistUnits(map))
             {
                 if (!(building is IAbnormalityContainmentUnit unit) || !building.Position.InHorDistOf(center, settings.violetBlastRadius))
                 {
@@ -585,21 +552,6 @@ namespace LCAnomalyOrdeals.Examinations
             Thing reward = ThingMaker.MakeThing(rewardDef);
             reward.stackCount = Math.Min(count, rewardDef.stackLimit);
             GenPlace.TryPlaceThing(reward, recipient.Position, map, ThingPlaceMode.Near);
-        }
-
-        private static void Cleanup(ExaminationContext context)
-        {
-            HashSet<int> ids = new HashSet<int>(TargetIds(context));
-            foreach (Map map in Find.Maps)
-            {
-                foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned.Where(pawn => ids.Contains(pawn.thingIDNumber)).ToList())
-                {
-                    if (!pawn.Destroyed)
-                    {
-                        pawn.Destroy(DestroyMode.Vanish);
-                    }
-                }
-            }
         }
     }
 }

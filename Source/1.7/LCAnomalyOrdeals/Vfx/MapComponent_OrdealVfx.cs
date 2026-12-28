@@ -11,7 +11,7 @@ namespace LCAnomalyOrdeals.Vfx
     public sealed class MapComponent_OrdealVfx : MapComponent
     {
         private readonly List<OrdealVfxInstance> activeEffects = new List<OrdealVfxInstance>();
-        private static readonly Dictionary<string, Material> MaterialCache = new Dictionary<string, Material>();
+        private static readonly Dictionary<(string path, bool additive, int r, int g, int b), Material[]> MaterialCache = new();
 
         public MapComponent_OrdealVfx(Map map) : base(map)
         {
@@ -27,6 +27,7 @@ namespace LCAnomalyOrdeals.Vfx
             }
 
             instance.StartTick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+            instance.PrepareBounds();
             activeEffects.Add(instance);
             if (activeEffects.Count > 240)
             {
@@ -44,18 +45,21 @@ namespace LCAnomalyOrdeals.Vfx
 
             int now = Find.TickManager.TicksGame;
             float altBase = AltitudeLayer.MoteOverhead.AltitudeFor();
+            var cells = Find.CameraDriver.CurrentViewRect.ExpandedBy(2);
+            var view = new Rect(cells.minX, cells.minZ, cells.Width, cells.Height);
 
             for (int i = activeEffects.Count - 1; i >= 0; i--)
             {
                 OrdealVfxInstance fx = activeEffects[i];
                 int elapsed = now - fx.StartTick;
                 if (elapsed >= fx.DurationTicks
-                    || (fx.Kind == OrdealVfxKind.PawnAura && (fx.AttachedPawn == null || fx.AttachedPawn.Dead || !fx.AttachedPawn.Spawned)))
+                    || (fx.Kind == OrdealVfxKind.PawnAura && (fx.AttachedPawn == null || fx.AttachedPawn.Dead || fx.AttachedPawn.Map != map)))
                 {
                     activeEffects.RemoveAt(i);
                     continue;
                 }
 
+                if (!fx.Overlaps(view)) continue;
                 float progress = Mathf.Clamp01(elapsed / (float)fx.DurationTicks);
                 DrawEffect(fx, progress, altBase + (i % 16) * 0.002f);
             }
@@ -102,7 +106,7 @@ namespace LCAnomalyOrdeals.Vfx
             float pulse = 0.88f + 0.24f * Mathf.Sin(progress * Mathf.PI * 6f);
             float curWidth = fx.Width * pulse;
 
-            Material outerMat = GetMaterial(fx.TexPath, new Color(fx.Color.r, fx.Color.g, fx.Color.b, alpha), fx.Additive);
+            Material outerMat = GetMaterial(fx, alpha);
             if (outerMat != null)
             {
                 Matrix4x4 m = Matrix4x4.TRS(center, rot, new Vector3(fx.Length, 1f, curWidth));
@@ -111,7 +115,7 @@ namespace LCAnomalyOrdeals.Vfx
 
             if (!string.IsNullOrEmpty(fx.CoreTexPath))
             {
-                Material coreMat = GetMaterial(fx.CoreTexPath, new Color(1f, 1f, 1f, alpha * 0.85f), true);
+                Material coreMat = GetMaterial(fx, alpha * 0.85f, core: true);
                 if (coreMat != null)
                 {
                     Vector3 coreCenter = center;
@@ -133,7 +137,7 @@ namespace LCAnomalyOrdeals.Vfx
             pos.y = altitude;
             float size = radius * 2f;
             Quaternion rot = Quaternion.AngleAxis(progress * fx.RotateSpeed, Vector3.up);
-            Material mat = GetMaterial(fx.TexPath, new Color(fx.Color.r, fx.Color.g, fx.Color.b, alpha), fx.Additive);
+            Material mat = GetMaterial(fx, alpha);
             if (mat != null)
             {
                 Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, rot, new Vector3(size, 1f, size)), mat, 0);
@@ -151,7 +155,7 @@ namespace LCAnomalyOrdeals.Vfx
             Vector3 pos = fx.Origin;
             pos.y = altitude;
             Quaternion rot = Quaternion.AngleAxis(progress * fx.RotateSpeed, Vector3.up);
-            Material mat = GetMaterial(fx.TexPath, new Color(fx.Color.r, fx.Color.g, fx.Color.b, alpha), fx.Additive);
+            Material mat = GetMaterial(fx, alpha);
             if (mat != null)
             {
                 Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, rot, new Vector3(size, 1f, size)), mat, 0);
@@ -170,7 +174,7 @@ namespace LCAnomalyOrdeals.Vfx
             pos.y = altitude + 0.015f;
 
             Quaternion rot = Quaternion.AngleAxis(fx.AngleDegrees + progress * fx.RotateSpeed, Vector3.up);
-            Material mat = GetMaterial(fx.TexPath, new Color(fx.Color.r, fx.Color.g, fx.Color.b, alpha), fx.Additive);
+            Material mat = GetMaterial(fx, alpha);
             if (mat != null)
             {
                 Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, rot, new Vector3(scale, 1f, scale)), mat, 0);
@@ -190,7 +194,7 @@ namespace LCAnomalyOrdeals.Vfx
             pos.y = altitude + 0.02f;
 
             Quaternion rot = Quaternion.AngleAxis(progress * fx.RotateSpeed, Vector3.up);
-            Material mat = GetMaterial(fx.TexPath, new Color(fx.Color.r, fx.Color.g, fx.Color.b, alpha), fx.Additive);
+            Material mat = GetMaterial(fx, alpha);
             if (mat != null)
             {
                 Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(pos, rot, new Vector3(size, 1f, size)), mat, 0);
@@ -210,42 +214,44 @@ namespace LCAnomalyOrdeals.Vfx
             center.y = altitude + 0.02f;
             Quaternion rot = Quaternion.AngleAxis(-curAngle, Vector3.up);
 
-            Material mat = GetMaterial(fx.TexPath, new Color(fx.Color.r, fx.Color.g, fx.Color.b, alpha), true);
+            Material mat = GetMaterial(fx, alpha);
             if (mat != null)
             {
                 Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(center, rot, new Vector3(fx.Length, 1f, fx.Width)), mat, 0);
             }
         }
 
-        private static Material GetMaterial(string texPath, Color color, bool additive)
+        private static Material GetMaterial(OrdealVfxInstance fx, float alpha, bool core = false)
         {
-            if (string.IsNullOrEmpty(texPath) || !UnityData.IsInMainThread)
+            if (!UnityData.IsInMainThread) return null;
+            int a = Mathf.RoundToInt(alpha * 15f);
+            ref var palette = ref (core ? ref fx.CoreVariants : ref fx.Variants);
+            if (palette != null)
             {
-                return null;
+                if (palette.Length == 0) return null;
+                if ((uint)a < 16 && palette[a] is { } ready) return ready;
             }
 
-            // 颜色量化到 16 级防止材质缓存膨胀
-            int rq = Mathf.RoundToInt(color.r * 15f);
-            int gq = Mathf.RoundToInt(color.g * 15f);
-            int bq = Mathf.RoundToInt(color.b * 15f);
-            int aq = Mathf.RoundToInt(color.a * 15f);
-            string key = $"{texPath}|{(additive ? 1 : 0)}|{rq},{gq},{bq},{aq}";
-            if (MaterialCache.TryGetValue(key, out Material cached))
+            string path = core ? fx.CoreTexPath : fx.TexPath;
+            if (string.IsNullOrEmpty(path)) return null;
+            Color color = core ? Color.white : fx.Color;
+            bool additive = core || fx.Additive || fx.Kind == OrdealVfxKind.FanSweep;
+            int r = Mathf.RoundToInt(color.r * 15f);
+            int g = Mathf.RoundToInt(color.g * 15f);
+            int b = Mathf.RoundToInt(color.b * 15f);
+            var key = (path, additive, r, g, b);
+            if (palette == null && !MaterialCache.TryGetValue(key, out palette))
             {
-                return cached;
+                palette = ContentFinder<Texture2D>.Get(path, reportFailure: false) != null
+                    ? new Material[16] : Array.Empty<Material>();
+                MaterialCache.Add(key, palette);
             }
-
-            if (ContentFinder<Texture2D>.Get(texPath, reportFailure: false) == null)
-            {
-                MaterialCache[key] = null;
-                return null;
-            }
-
-            Color quant = new Color(rq / 15f, gq / 15f, bq / 15f, aq / 15f);
-            Shader shader = additive ? ShaderDatabase.MoteGlow : ShaderDatabase.Transparent;
-            Material created = MaterialPool.MatFrom(texPath, shader, quant);
-            MaterialCache[key] = created;
-            return created;
+            if (palette.Length == 0) return null;
+            if ((uint)a < 16 && palette[a] is { } shared) return shared;
+            var quant = new Color(r / 15f, g / 15f, b / 15f, a / 15f);
+            var result = MaterialPool.MatFrom(path, additive ? ShaderDatabase.MoteGlow : ShaderDatabase.Transparent, quant);
+            if ((uint)a < 16) palette[a] = result;
+            return result;
         }
     }
 }

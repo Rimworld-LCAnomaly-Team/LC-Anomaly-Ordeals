@@ -34,14 +34,9 @@ namespace LCAnomalyOrdeals.Meltdown
             }
 
             int peakPoints = 0;
-            for (int m = 0; m < Find.Maps.Count; m++)
+            for (int m = 0; m < Find.Maps.Count && peakPoints < 85; m++)
             {
-                IReadOnlyList<Pawn> pawns = Find.Maps[m]?.mapPawns?.AllPawnsSpawned;
-                if (pawns == null)
-                {
-                    continue;
-                }
-
+                IReadOnlyList<Pawn> pawns = LCAnomalyCore.Comp.CompBreachOverlay.CandidatesOn(Find.Maps[m]);
                 for (int p = 0; p < pawns.Count; p++)
                 {
                     Pawn pawn = pawns[p];
@@ -54,6 +49,7 @@ namespace LCAnomalyOrdeals.Meltdown
                     if (pts > peakPoints)
                     {
                         peakPoints = pts;
+                        if (pts >= 85) break;
                     }
                 }
             }

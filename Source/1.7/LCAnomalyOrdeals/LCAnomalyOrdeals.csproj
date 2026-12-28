@@ -36,6 +36,7 @@
     <Compile Include="Defs\MidnightOrdealPresentation.cs" />
     <Compile Include="Defs\WhiteOrdealSettings.cs" />
     <Compile Include="Defs\WhiteOrdealPresentation.cs" />
+    <Compile Include="Examinations\OrdealTargetRoster.cs" />
     <Compile Include="Examinations\DawnOrdealWorker.cs" />
     <Compile Include="Examinations\NoonOrdealWorker.cs" />
     <Compile Include="Examinations\DuskOrdealWorker.cs" />

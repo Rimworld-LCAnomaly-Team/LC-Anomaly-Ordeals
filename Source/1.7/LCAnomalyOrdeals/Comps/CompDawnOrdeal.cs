@@ -12,6 +12,7 @@ using LCAnomalyOrdeals.Utilities;
 using LCAnomalyOrdeals.Vfx;
 using RimWorld;
 using UnityEngine;
+using LCAnomalyCore.Util;
 using Verse;
 using Verse.AI;
 using Verse.Sound;
@@ -402,7 +403,7 @@ namespace LCAnomalyOrdeals.Comps
             OrdealVfxUtility.SpawnCircusTent(map, pawn.DrawPos, 2.7f, 52);
 
             IntVec3 nextDest = IntVec3.Invalid;
-            Building otherPlatform = map.listerBuildings.allBuildingsColonist
+            Building otherPlatform = LCContainmentUtility.ColonistUnits(map)
                 .Where(b => b != targetBuilding && b is IAbnormalityContainmentUnit u && u.HeldPawn?.TryGetComp<CompAbnormality>()?.QliphothCountCurrent > 0)
                 .RandomElementWithFallback();
             if (otherPlatform != null)
@@ -426,19 +427,28 @@ namespace LCAnomalyOrdeals.Comps
 
         private static Building FindCrimsonTargetBuilding(Pawn pawn, Map map)
         {
-            List<Building> activeUnits = map.listerBuildings.allBuildingsColonist
-                .Where(b => b.Spawned && b is IAbnormalityContainmentUnit u && u.HeldPawn?.TryGetComp<CompAbnormality>() is CompAbnormality abn && abn.QliphothEnabled && abn.QliphothCountCurrent > 0)
-                .ToList();
-            if (activeUnits.Count > 0)
+            Building nearest = null;
+            int distance = int.MaxValue;
+            foreach (Building building in LCContainmentUtility.ColonistUnits(map))
             {
-                return activeUnits.MinBy(b => b.Position.DistanceToSquared(pawn.Position));
+                if (!building.Spawned || building is not IAbnormalityContainmentUnit unit ||
+                    unit.HeldPawn?.TryGetComp<CompAbnormality>() is not { QliphothEnabled: true, QliphothCountCurrent: > 0 }) continue;
+                int d = building.Position.DistanceToSquared(pawn.Position);
+                if (d >= distance) continue;
+                nearest = building;
+                distance = d;
             }
+            if (nearest != null) return nearest;
 
-            List<Building> powerBuildings = map.listerThings.AllThings
-                .OfType<Building>()
-                .Where(b => b.Spawned && b.Faction == Faction.OfPlayer && b.TryGetComp<CompPowerTrader>() != null)
-                .ToList();
-            return powerBuildings.Count > 0 ? powerBuildings.MinBy(b => b.Position.DistanceToSquared(pawn.Position)) : null;
+            foreach (Building building in map.listerBuildings.allBuildingsColonist)
+            {
+                if (!building.Spawned || building.Faction != Faction.OfPlayer) continue;
+                int d = building.Position.DistanceToSquared(pawn.Position);
+                if (d >= distance || building.TryGetComp<CompPowerTrader>() == null) continue;
+                nearest = building;
+                distance = d;
+            }
+            return nearest;
         }
 
         private void TickGreenExecution(Pawn pawn)

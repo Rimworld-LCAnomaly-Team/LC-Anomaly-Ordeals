@@ -4,6 +4,7 @@ using System.Linq;
 using LCAnomalyCore.GameComponent;
 using LCAnomalyStory;
 using LCAnomalyStory.Components;
+using RimWorld;
 using Verse;
 
 namespace LCAnomalyOrdeals.Utilities
@@ -26,9 +27,33 @@ namespace LCAnomalyOrdeals.Utilities
 
         internal static List<Pawn> AllTargets(Map map)
         {
-            return map == null
-                ? new List<Pawn>()
-                : map.mapPawns.AllPawnsSpawned.Where(IsValidTarget).ToList();
+            // 伤害可能改变在图列表。先固定本次目标的顺序，避免边结算边遍历原列表。
+            if (map == null) return new();
+            var pawns = map.mapPawns.AllPawnsSpawned;
+            var result = new List<Pawn>(pawns.Count);
+            for (int i = 0; i < pawns.Count; i++)
+                if (IsValidTarget(pawns[i])) result.Add(pawns[i]);
+            return result;
+        }
+
+        internal static int TargetCount(Map map)
+        {
+            if (map == null) return 0;
+            var pawns = map.mapPawns.AllPawnsSpawned;
+            int count = 0;
+            for (int i = 0; i < pawns.Count; i++)
+                if (IsValidTarget(pawns[i])) count++;
+            return count;
+        }
+
+        internal static List<Building> SabotageTargets(Map map)
+        {
+            var result = new List<Building>();
+            foreach (Building building in map.listerBuildings.allBuildingsColonist)
+                if (building.Faction == Faction.OfPlayer &&
+                    (building.def.defName == "LC_ContainmentTerminal" || building.TryGetComp<CompPowerTrader>() != null))
+                    result.Add(building);
+            return result;
         }
 
         /// <summary>

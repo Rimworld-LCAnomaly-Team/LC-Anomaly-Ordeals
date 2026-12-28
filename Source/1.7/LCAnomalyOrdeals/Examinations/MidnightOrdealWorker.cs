@@ -25,6 +25,7 @@ namespace LCAnomalyOrdeals.Examinations
         private const string VariantKey = Prefix + "variant";
         private const string MapIdKey = Prefix + "mapId";
         private const string TargetIdsKey = Prefix + "targetIds";
+        private static readonly OrdealTargetRoster Roster = new(MapIdKey, TargetIdsKey);
         private const string GreenAngleKey = Prefix + "green.angleMilli";
         private const string GreenActiveAtKey = Prefix + "green.activeAt";
         private const string GreenCooldownUntilKey = Prefix + "green.cooldownUntil";
@@ -63,12 +64,12 @@ namespace LCAnomalyOrdeals.Examinations
             GameComponent_MidnightPresentation.ShowStart(variant.ToString());
         }
 
-        public override void OnLoaded(ExaminationContext context) { base.OnLoaded(context); if (FindMap(context) == null) context.Fail("LCOrdeal_DawnNoMap".Translate()); }
+        public override void OnLoaded(ExaminationContext context) { base.OnLoaded(context); if (Roster.FindMap(context) == null) context.Fail("LCOrdeal_DawnNoMap".Translate()); }
         public override void Tick(ExaminationContext context)
         {
-            base.Tick(context); Map map = FindMap(context);
+            base.Tick(context); Map map = Roster.FindMap(context);
             if (map == null) { context.Fail("LCOrdeal_DawnNoMap".Translate()); return; }
-            List<Pawn> targets = LivingTargets(context, map); SaveTargetIds(context, targets.Select(item => item.thingIDNumber));
+            List<Pawn> targets = Roster.Refresh(context, map);
             if (targets.Count == 0) { context.Pass(); return; }
             MidnightVariant variant = ReadVariant(context);
             if (variant == MidnightVariant.Amber) UpdateAmber(context, map, targets);
@@ -76,17 +77,17 @@ namespace LCAnomalyOrdeals.Examinations
             else UpdateViolet(context, map, targets);
         }
 
-        public override ExaminationOutcome Evaluate(ExaminationContext context) { Map map = FindMap(context); return map != null && LivingTargets(context, map).Count == 0 ? ExaminationOutcome.Passed : base.Evaluate(context); }
+        public override ExaminationOutcome Evaluate(ExaminationContext context) { Map map = Roster.FindMap(context); return map != null && Roster.Count(context, map, stopAtFirst: true) == 0 ? ExaminationOutcome.Passed : base.Evaluate(context); }
         public override void OnPassed(ExaminationContext context)
         {
-            MidnightVariant variant = ReadVariant(context); Map map = FindMap(context); MidnightOrdealSettings settings = Settings;
-            SpawnReward(map, settings.rewardBase + (map == null ? 0 : settings.rewardPerColonist * map.mapPawns.FreeColonistsSpawnedCount)); OrdealTargetUtility.GrantOrdealSuppressionLoopRewards(map, 4); Cleanup(context); GameComponent_MidnightPresentation.ShowEnd(variant.ToString(), true); base.OnPassed(context);
+            MidnightVariant variant = ReadVariant(context); Map map = Roster.FindMap(context); MidnightOrdealSettings settings = Settings;
+            SpawnReward(map, settings.rewardBase + (map == null ? 0 : settings.rewardPerColonist * map.mapPawns.FreeColonistsSpawnedCount)); OrdealTargetUtility.GrantOrdealSuppressionLoopRewards(map, 4); Roster.Cleanup(context); GameComponent_MidnightPresentation.ShowEnd(variant.ToString(), true); base.OnPassed(context);
         }
-        public override void OnFailed(ExaminationContext context) { MidnightVariant variant = ReadVariant(context); Cleanup(context); GameComponent_MidnightPresentation.ShowEnd(variant.ToString(), false); base.OnFailed(context); }
-        public override void OnCancelled(ExaminationContext context) { Cleanup(context); base.OnCancelled(context); }
+        public override void OnFailed(ExaminationContext context) { MidnightVariant variant = ReadVariant(context); Roster.Cleanup(context); GameComponent_MidnightPresentation.ShowEnd(variant.ToString(), false); base.OnFailed(context); }
+        public override void OnCancelled(ExaminationContext context) { Roster.Cleanup(context); base.OnCancelled(context); }
         public override IEnumerable<string> ProgressLines(ExaminationContext context)
         {
-            Map map = FindMap(context); yield return "LCOrdeal_MidnightVariant".Translate() + ": " + ("LCOrdeal_Midnight" + ReadVariant(context) + "Name").Translate(); yield return "LCOrdeal_DawnTargets".Translate() + ": " + (map == null ? 0 : LivingTargets(context, map).Count);
+            Map map = Roster.FindMap(context); yield return "LCOrdeal_MidnightVariant".Translate() + ": " + ("LCOrdeal_Midnight" + ReadVariant(context) + "Name").Translate(); yield return "LCOrdeal_DawnTargets".Translate() + ": " + (map == null ? 0 : Roster.Count(context, map));
         }
 
         public static MidnightOrdealSettings ActiveSettings()
@@ -363,15 +364,12 @@ namespace LCAnomalyOrdeals.Examinations
         private static void MoveByBurrow(Pawn pawn, IntVec3 destination, Map map) { if (pawn == null || !pawn.Spawned || !destination.IsValid || destination == pawn.Position) return; pawn.DeSpawn(); GenSpawn.Spawn(pawn, destination, map); }
         private static void AssignAssaultLord(Map map, IEnumerable<Pawn> pawns) { List<Pawn> list = pawns.Where(item => item != null && item.Spawned).ToList(); if (list.Count > 0) LordMaker.MakeNewLord(Faction.OfMechanoids, new LordJob_AssaultColony(Faction.OfMechanoids, false, false, false, false, false), map, list); }
         private static Map SelectMap() => Find.CurrentMap != null && Find.CurrentMap.IsPlayerHome && Find.CurrentMap.mapPawns.AnyFreeColonistSpawned ? Find.CurrentMap : Find.Maps.FirstOrDefault(map => map.IsPlayerHome && map.mapPawns.AnyFreeColonistSpawned);
-        private static Map FindMap(ExaminationContext context) { int id = (int)context.GetLong(MapIdKey, -1L); return Find.Maps.FirstOrDefault(map => map.uniqueID == id); }
         private static MidnightVariant ReadVariant(ExaminationContext context) { MidnightVariant variant; return Enum.TryParse(context.GetString(VariantKey), out variant) ? variant : MidnightVariant.Amber; }
         private static string AmberNextKey(int id) => Prefix + "amber." + id + ".next"; private static string AmberSpawnedKey(int id) => Prefix + "amber." + id + ".spawned"; private static string AmberDuskNextKey(int id) => Prefix + "amber." + id + ".duskNext"; private static string AmberOwnerKey(int id) => Prefix + "amber." + id + ".owner";
         private static string VioletNextKey(int id) => Prefix + "violet." + id + ".next"; private static string VioletResolveKey(int id) => Prefix + "violet." + id + ".resolve"; private static string VioletTargetKey(int id) => Prefix + "violet." + id + ".target"; private static string VioletStageKey(int id) => Prefix + "violet." + id + ".stage"; private static string VioletQueueKey(int id) => Prefix + "violet." + id + ".queue";
         private static long EncodeCell(IntVec3 cell) => ((long)(uint)cell.x << 32) | (uint)cell.z; private static IntVec3 DecodeCell(long value) => new IntVec3((int)(value >> 32), 0, (int)value);
-        private static List<int> TargetIds(ExaminationContext context) { List<int> result = new List<int>(); foreach (string part in context.GetString(TargetIdsKey, string.Empty).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) { int id; if (int.TryParse(part, out id)) result.Add(id); } return result; }
-        private static void SaveTargetIds(ExaminationContext context, IEnumerable<int> ids) => context.SetString(TargetIdsKey, string.Join(",", ids.Distinct())); private static void AppendTargetIds(ExaminationContext context, IEnumerable<int> ids) => SaveTargetIds(context, TargetIds(context).Concat(ids));
-        private static List<Pawn> LivingTargets(ExaminationContext context, Map map) { HashSet<int> ids = new HashSet<int>(TargetIds(context)); return map.mapPawns.AllPawnsSpawned.Where(pawn => ids.Contains(pawn.thingIDNumber) && !pawn.Dead && !pawn.Destroyed).ToList(); }
+        private static void SaveTargetIds(ExaminationContext context, IEnumerable<int> ids) => context.SetString(TargetIdsKey, string.Join(",", ids.Distinct()));
+        private static void AppendTargetIds(ExaminationContext context, IEnumerable<int> ids) => Roster.Append(context, ids);
         private static void SpawnReward(Map map, int count) { ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail("EnkephalinBox"); Pawn pawn = map?.mapPawns.FreeColonistsSpawned.FirstOrDefault(); if (def == null || pawn == null || count <= 0) return; Thing reward = ThingMaker.MakeThing(def); reward.stackCount = Math.Min(count, def.stackLimit); GenPlace.TryPlaceThing(reward, pawn.Position, map, ThingPlaceMode.Near); }
-        private static void Cleanup(ExaminationContext context) { HashSet<int> ids = new HashSet<int>(TargetIds(context)); foreach (Map map in Find.Maps) foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned.Where(item => ids.Contains(item.thingIDNumber)).ToList()) if (!pawn.Destroyed) pawn.Destroy(DestroyMode.Vanish); }
     }
 }
