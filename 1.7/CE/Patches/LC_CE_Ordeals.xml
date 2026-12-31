@@ -5,8 +5,11 @@
     <attribute>Class</attribute>
     <value>CombatExtended.ToolCE</value>
   </Operation>
+  <!-- CE obtains standing bounds from the pawn graphic. Body shapes specify
+       posture ratios. Give each concrete race exactly one shape, including
+       the different silhouettes that share the MechanicalCentipede body. -->
   <Operation Class="PatchOperationAddModExtension">
-    <xpath>Defs/ThingDef[@Name="LCOrdeal_RaceSmall" or @Name="LCOrdeal_RaceLarge" or @Name="LCOrdeal_RaceHeavy"]</xpath>
+    <xpath>Defs/ThingDef[@Name="LCOrdeal_RaceSmall" or @Name="LCOrdeal_RaceLarge" or defName="LCOrdeal_Race_CrimsonNoon" or defName="LCOrdeal_Race_CrimsonDusk"]</xpath>
     <value>
       <li Class="CombatExtended.RacePropertiesExtensionCE">
         <bodyShape>Quadruped</bodyShape>
@@ -14,10 +17,18 @@
     </value>
   </Operation>
   <Operation Class="PatchOperationAddModExtension">
-    <xpath>Defs/ThingDef[@Name="LCOrdeal_RaceWalker"]</xpath>
+    <xpath>Defs/ThingDef[@Name="LCOrdeal_RaceWalker" or defName="LCOrdeal_Race_GreenNoon" or starts-with(defName,"LCOrdeal_Race_WhiteFixer") or defName="LCOrdeal_Race_WhiteClaw"]</xpath>
     <value>
       <li Class="CombatExtended.RacePropertiesExtensionCE">
         <bodyShape>HumanoidWide</bodyShape>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/ThingDef[defName="LCOrdeal_Race_VioletNoon" or defName="LCOrdeal_Race_GreenDusk" or defName="LCOrdeal_Race_GreenMidnight" or starts-with(defName,"LCOrdeal_Race_VioletMidnight")]</xpath>
+    <value>
+      <li Class="CombatExtended.RacePropertiesExtensionCE">
+        <bodyShape>Vehicle</bodyShape>
       </li>
     </value>
   </Operation>

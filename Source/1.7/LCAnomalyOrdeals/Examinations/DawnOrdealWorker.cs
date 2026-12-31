@@ -84,6 +84,7 @@ namespace LCAnomalyOrdeals.Examinations
             PawnKindDef pawnKind = PawnKindFor(variant);
             List<Pawn> spawned = new List<Pawn>();
 
+            LCAnomalyCore.Tutorial.SupervisorCourse.NotifyTip(LCAnomalyCore.Tutorial.TrainingTip.Ordeal);
             context.SetLong(MapIdKey, map.uniqueID);
             context.SetString(VariantKey, variant.ToString());
             context.SetString(TargetIdsKey, string.Empty);
@@ -419,9 +420,10 @@ namespace LCAnomalyOrdeals.Examinations
             PulseBlackDamage(map, fruit, settings.violetPsychicDamage, settings.violetBlastRadius);
 
             int affectedPlatforms = 0;
-            foreach (Building building in LCContainmentUtility.ColonistUnits(map))
+            foreach (Building building in LCContainmentUtility.ColonistUnits(map).ToArray())
             {
-                if (!(building is IAbnormalityContainmentUnit unit) || !building.Position.InHorDistOf(center, settings.violetBlastRadius))
+                if (!building.Spawned || building.Map != map || building.Faction != Faction.OfPlayer ||
+                    !(building is IAbnormalityContainmentUnit unit) || !building.Position.InHorDistOf(center, settings.violetBlastRadius))
                 {
                     continue;
                 }

@@ -11,14 +11,15 @@ namespace LCAnomalyOrdeals.Render
     {
         public override bool CanDrawNow(PawnRenderNode node, PawnDrawParms parms)
         {
+            var part = node as PawnRenderNode_DawnPart;
+            if (!parms.Portrait) part?.RecordGroupState();
             if (!base.CanDrawNow(node, parms))
             {
                 return false;
             }
 
-            if (!parms.Portrait && node is PawnRenderNode_DawnPart part)
+            if (!parms.Portrait && part != null)
             {
-                part.RecordGroupState();
                 IOrdealArticulatedComp comp = part.Motion;
                 if (comp != null)
                 {
@@ -27,7 +28,7 @@ namespace LCAnomalyOrdeals.Render
                         return false;
                     }
 
-                    if (part.PartProps.showOnlyWhenAlert && !comp.IsAlertVisual)
+                    if (part.PartProps?.showOnlyWhenAlert == true && !comp.IsAlertVisual)
                     {
                         return false;
                     }

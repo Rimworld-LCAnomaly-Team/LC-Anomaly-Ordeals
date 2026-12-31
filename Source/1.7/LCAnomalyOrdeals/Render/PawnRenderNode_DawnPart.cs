@@ -32,7 +32,7 @@ namespace LCAnomalyOrdeals.Render
 
         internal void RecordGroupState()
         {
-            if (PartProps.isGroupRoot && Motion != null) drawnState = VisualState;
+            if (PartProps?.isGroupRoot == true && Motion != null) drawnState = VisualState;
         }
 
         public override bool FlipGraphic(PawnDrawParms parms) => false;
@@ -75,7 +75,8 @@ namespace LCAnomalyOrdeals.Render
         public override Mesh GetMesh(PawnDrawParms parms)
         {
             if (meshSet == null) return null;
-            return ResolveGraphic(parms)?.MeshAt(Rot4.South) ?? meshSet.MeshAt(Rot4.South);
+            // A raw 1x1 quad samples every sprite on the atlas if the directional graphic is not ready.
+            return ResolveGraphic(parms)?.MeshAt(Rot4.South);
         }
 
         public override GraphicMeshSet MeshSetFor(Pawn pawn)

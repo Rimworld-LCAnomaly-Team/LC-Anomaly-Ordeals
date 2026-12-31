@@ -57,6 +57,7 @@ namespace LCAnomalyOrdeals.Examinations
             if (map == null) { context.Fail("LCOrdeal_DawnNoMap".Translate()); return; }
             MidnightVariant variant = debugForcedVariant ?? (MidnightVariant)Rand.RangeInclusive(0, 2);
             debugForcedVariant = null;
+            LCAnomalyCore.Tutorial.SupervisorCourse.NotifyTip(LCAnomalyCore.Tutorial.TrainingTip.Ordeal);
             context.SetLong(MapIdKey, map.uniqueID); context.SetString(VariantKey, variant.ToString()); context.SetString(TargetIdsKey, string.Empty);
             List<Pawn> spawned = variant == MidnightVariant.Amber ? SpawnAmber(context, map) : variant == MidnightVariant.Green ? SpawnGreen(context, map) : SpawnViolet(context, map);
             if (spawned.Count == 0) { context.Fail("LCOrdeal_DawnSpawnFailed".Translate()); return; }

@@ -38,7 +38,7 @@ namespace LCAnomalyOrdeals.Vfx
         public override void MapComponentUpdate()
         {
             base.MapComponentUpdate();
-            if (activeEffects.Count == 0 || Find.CurrentMap != map || Find.TickManager == null)
+            if (activeEffects.Count == 0 || Find.CurrentMap != map || Find.TickManager == null || Find.CameraDriver == null)
             {
                 return;
             }
@@ -224,21 +224,21 @@ namespace LCAnomalyOrdeals.Vfx
         private static Material GetMaterial(OrdealVfxInstance fx, float alpha, bool core = false)
         {
             if (!UnityData.IsInMainThread) return null;
-            int a = Mathf.RoundToInt(alpha * 15f);
+            int a = Quantize(alpha);
             ref var palette = ref (core ? ref fx.CoreVariants : ref fx.Variants);
             if (palette != null)
             {
                 if (palette.Length == 0) return null;
-                if ((uint)a < 16 && palette[a] is { } ready) return ready;
+                if (palette[a] is { } ready) return ready;
             }
 
             string path = core ? fx.CoreTexPath : fx.TexPath;
             if (string.IsNullOrEmpty(path)) return null;
             Color color = core ? Color.white : fx.Color;
             bool additive = core || fx.Additive || fx.Kind == OrdealVfxKind.FanSweep;
-            int r = Mathf.RoundToInt(color.r * 15f);
-            int g = Mathf.RoundToInt(color.g * 15f);
-            int b = Mathf.RoundToInt(color.b * 15f);
+            int r = Quantize(color.r);
+            int g = Quantize(color.g);
+            int b = Quantize(color.b);
             var key = (path, additive, r, g, b);
             if (palette == null && !MaterialCache.TryGetValue(key, out palette))
             {
@@ -247,11 +247,14 @@ namespace LCAnomalyOrdeals.Vfx
                 MaterialCache.Add(key, palette);
             }
             if (palette.Length == 0) return null;
-            if ((uint)a < 16 && palette[a] is { } shared) return shared;
+            if (palette[a] is { } shared) return shared;
             var quant = new Color(r / 15f, g / 15f, b / 15f, a / 15f);
             var result = MaterialPool.MatFrom(path, additive ? ShaderDatabase.MoteGlow : ShaderDatabase.Transparent, quant);
-            if ((uint)a < 16) palette[a] = result;
+            palette[a] = result;
             return result;
         }
+
+        private static int Quantize(float value) =>
+            value >= 1f ? 15 : value > 0f ? Mathf.RoundToInt(value * 15f) : 0;
     }
 }

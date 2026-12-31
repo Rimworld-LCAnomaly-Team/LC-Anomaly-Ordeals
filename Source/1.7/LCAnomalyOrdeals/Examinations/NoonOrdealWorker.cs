@@ -72,6 +72,7 @@ namespace LCAnomalyOrdeals.Examinations
             NoonVariant variant = debugForcedVariant ?? (NoonVariant)Rand.RangeInclusive(0, 3);
             debugForcedVariant = null;
             NoonOrdealSettings settings = Settings;
+            LCAnomalyCore.Tutorial.SupervisorCourse.NotifyTip(LCAnomalyCore.Tutorial.TrainingTip.Ordeal);
             context.SetLong(MapIdKey, map.uniqueID);
             context.SetString(VariantKey, variant.ToString());
             context.SetString(TargetIdsKey, string.Empty);

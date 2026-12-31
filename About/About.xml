@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>LC Anomaly Ordeals</name>
+  <modVersion>2026.12.31</modVersion>
   <author>DarthCY</author>
   <packageId>DarthCY.LC.AnomalyOrdeals</packageId>
   <supportedVersions>

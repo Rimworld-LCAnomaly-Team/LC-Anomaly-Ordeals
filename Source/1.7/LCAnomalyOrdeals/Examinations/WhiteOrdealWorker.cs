@@ -49,6 +49,7 @@ namespace LCAnomalyOrdeals.Examinations
         public override void OnStarted(ExaminationContext context)
         {
             base.OnStarted(context); Map map = SelectMap(); if (map == null) { context.Fail("LCOrdeal_DawnNoMap".Translate()); return; }
+            LCAnomalyCore.Tutorial.SupervisorCourse.NotifyTip(LCAnomalyCore.Tutorial.TrainingTip.Ordeal);
             context.SetLong(MapIdKey, map.uniqueID); context.SetString(TargetIdsKey, string.Empty); List<Pawn> spawned = new List<Pawn>();
             if (Stage == WhiteStage.Dawn)
             {
